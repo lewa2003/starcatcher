@@ -16,6 +16,7 @@ import com.wdiscute.starcatcher.registry.custom.minigamemodifiers.ModMinigameMod
 import com.wdiscute.starcatcher.registry.custom.sweetspotbehaviour.ModSweetSpotsBehaviour;
 import com.wdiscute.starcatcher.registry.ModItems;
 import io.netty.buffer.ByteBuf;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -41,8 +42,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -284,8 +283,8 @@ public record FishProperties(
                         BuiltInRegistries.ITEM.holderByNameCodec().fieldOf("fish_bucket").forGetter(CatchInfo::bucketedFish),
                         BuiltInRegistries.ENTITY_TYPE.holderByNameCodec().fieldOf("entity").forGetter(CatchInfo::entityToSpawn),
                         Codec.BOOL.fieldOf("always_spawn_entity").forGetter(CatchInfo::alwaysSpawnEntity),
-                        BuiltInRegistries.ITEM.holderByNameCodec().optionalFieldOf("override_minigame_item", ModItems.MISSINGNO).forGetter(CatchInfo::overrideMinigameWith),
-                        BuiltInRegistries.ITEM.holderByNameCodec().optionalFieldOf("treasure", ModItems.MISSINGNO).forGetter(CatchInfo::treasure)
+                        BuiltInRegistries.ITEM.holderByNameCodec().optionalFieldOf("override_minigame_item", U.holderItem(ModItems.MISSINGNO)).forGetter(CatchInfo::overrideMinigameWith),
+                        BuiltInRegistries.ITEM.holderByNameCodec().optionalFieldOf("treasure", U.holderItem(ModItems.MISSINGNO)).forGetter(CatchInfo::treasure)
                 ).apply(instance, CatchInfo::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, CatchInfo> STREAM_CODEC = StreamCodec.composite(
@@ -299,13 +298,13 @@ public record FishProperties(
         );
 
         public static final CatchInfo DEFAULT = new CatchInfo(
-                ModItems.MISSINGNO,
-                ModItems.MISSINGNO,
+                U.holderItem(ModItems.MISSINGNO),
+                U.holderItem(ModItems.MISSINGNO),
                 //cant use entity reference as its not registered for the psf
                 U.holderEntity("starcatcher", "fish"),
                 false,
-                ModItems.MISSINGNO,
-                ModItems.WATERLOGGED_SATCHEL
+                U.holderItem(ModItems.MISSINGNO),
+                U.holderItem(ModItems.WATERLOGGED_SATCHEL)
         );
 
         public CatchInfo withItemToOverrideWith(Holder<Item> itemToOverrideWith)
@@ -315,12 +314,12 @@ public record FishProperties(
 
         public static class Builder
         {
-            private Holder<Item> fish = ModItems.MISSINGNO;
-            private Holder<Item> bucketedFish = ModItems.MISSINGNO;
+            private Holder<Item> fish = U.holderItem(ModItems.MISSINGNO);
+            private Holder<Item> bucketedFish = U.holderItem(ModItems.MISSINGNO);
             private Holder<EntityType<?>> entityToSpawn = U.holderEntity("starcatcher", "fish");
             private boolean alwaysSpawnEntity = false;
-            private Holder<Item> itemToOverrideWith = ModItems.MISSINGNO;
-            private Holder<Item> treasure = ModItems.WATERLOGGED_SATCHEL;
+            private Holder<Item> itemToOverrideWith = U.holderItem(ModItems.MISSINGNO);
+            private Holder<Item> treasure = U.holderItem(ModItems.WATERLOGGED_SATCHEL);
 
             public Builder withFish(Holder<Item> fish)
             {
@@ -396,37 +395,37 @@ public record FishProperties(
                 20);
 
         public static final BaitRestrictions CHERRY_BAIT = new BaitRestrictions(
-                List.of(ModItems.CHERRY_BAIT.getId()),
+                List.of(BuiltInRegistries.ITEM.getKey(ModItems.CHERRY_BAIT)),
                 true,
                 15);
 
         public static final BaitRestrictions LUSH_BAIT = new BaitRestrictions(
-                List.of(ModItems.LUSH_BAIT.getId()),
+                List.of(BuiltInRegistries.ITEM.getKey(ModItems.LUSH_BAIT)),
                 true,
                 15);
 
         public static final BaitRestrictions SCULK_BAIT = new BaitRestrictions(
-                List.of(ModItems.SCULK_BAIT.getId()),
+                List.of(BuiltInRegistries.ITEM.getKey(ModItems.SCULK_BAIT)),
                 true,
                 15);
 
         public static final BaitRestrictions DRIPSTONE_BAIT = new BaitRestrictions(
-                List.of(ModItems.DRIPSTONE_BAIT.getId()),
+                List.of(BuiltInRegistries.ITEM.getKey(ModItems.DRIPSTONE_BAIT)),
                 true,
                 15);
 
         public static final BaitRestrictions MURKWATER_BAIT = new BaitRestrictions(
-                List.of(ModItems.MURKWATER_BAIT.getId()),
+                List.of(BuiltInRegistries.ITEM.getKey(ModItems.MURKWATER_BAIT)),
                 true,
                 15);
 
         public static final BaitRestrictions LEGENDARY_BAIT = new BaitRestrictions(
-                List.of(ModItems.LEGENDARY_BAIT.getId()),
+                List.of(BuiltInRegistries.ITEM.getKey(ModItems.LEGENDARY_BAIT)),
                 true,
                 15);
 
         public static final BaitRestrictions LEGENDARY_BAIT_VOIDBITER = new BaitRestrictions(
-                List.of(ModItems.LEGENDARY_BAIT.getId()),
+                List.of(BuiltInRegistries.ITEM.getKey(ModItems.LEGENDARY_BAIT)),
                 true,
                 50);
 
@@ -488,8 +487,8 @@ public record FishProperties(
 
             public static final Codec<FishProperties.WorldRestrictions.Seasons> CODEC = StringRepresentable.fromEnum(FishProperties.WorldRestrictions.Seasons::values);
             public static final Codec<List<FishProperties.WorldRestrictions.Seasons>> LIST_CODEC = Seasons.CODEC.listOf();
-            public static final StreamCodec<RegistryFriendlyByteBuf, FishProperties.WorldRestrictions.Seasons> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(FishProperties.WorldRestrictions.Seasons.class);
-            public static final StreamCodec<RegistryFriendlyByteBuf, List<FishProperties.WorldRestrictions.Seasons>> LIST_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs.list());
+            public static final StreamCodec<ByteBuf, FishProperties.WorldRestrictions.Seasons> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+            public static final StreamCodec<ByteBuf, List<FishProperties.WorldRestrictions.Seasons>> LIST_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs.list());
             private final String key;
 
             Seasons(String key)
@@ -1442,14 +1441,14 @@ public record FishProperties(
 
     public enum Rarity implements StringRepresentable
     {
-        COMMON("common", 4, "", "", Style.EMPTY.applyFormat(ChatFormatting.WHITE), 40),
-        UNCOMMON("uncommon", 8, "<gradient-37>", "</gradient-43>", Style.EMPTY.applyFormat(ChatFormatting.GREEN), 40),
-        RARE("rare", 12, "<gradient-57>", "</gradient-63>", Style.EMPTY.applyFormat(ChatFormatting.BLUE), 30),
-        EPIC("epic", 20, "<gradient-80>", "</gradient-90>", Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE), 10),
-        LEGENDARY("legendary", 35, "<rgb>", "</rgb>", Style.EMPTY.applyFormat(ChatFormatting.GOLD), 10);
+        COMMON("common", 4, "", "", Style.EMPTY.withColor(ChatFormatting.WHITE), 40),
+        UNCOMMON("uncommon", 8, "<gradient-37>", "</gradient-43>", Style.EMPTY.withColor(ChatFormatting.GREEN), 40),
+        RARE("rare", 12, "<gradient-57>", "</gradient-63>", Style.EMPTY.withColor(ChatFormatting.BLUE), 30),
+        EPIC("epic", 20, "<gradient-80>", "</gradient-90>", Style.EMPTY.withColor(ChatFormatting.LIGHT_PURPLE), 10),
+        LEGENDARY("legendary", 35, "<rgb>", "</rgb>", Style.EMPTY.withColor(ChatFormatting.GOLD), 10);
 
         public static final Codec<Rarity> CODEC = StringRepresentable.fromEnum(Rarity::values);
-        public static final StreamCodec<FriendlyByteBuf, Rarity> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Rarity.class);
+        public static final StreamCodec<ByteBuf, Rarity> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
         private final String key;
         private final int xp;
         private final String pre;
@@ -1512,7 +1511,7 @@ public record FishProperties(
         MIDNIGHT("midnight");
 
         public static final Codec<Daytime> CODEC = StringRepresentable.fromEnum(Daytime::values);
-        public static final StreamCodec<FriendlyByteBuf, Daytime> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Daytime.class);
+        public static final StreamCodec<ByteBuf, Daytime> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
         private final String key;
 
         Daytime(String key)
@@ -1534,7 +1533,7 @@ public record FishProperties(
         THUNDER("thunder");
 
         public static final Codec<Weather> CODEC = StringRepresentable.fromEnum(Weather::values);
-        public static final StreamCodec<FriendlyByteBuf, Weather> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Weather.class);
+        public static final StreamCodec<ByteBuf, Weather> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
         private final String key;
 
         Weather(String key)
@@ -1558,22 +1557,20 @@ public record FishProperties(
         {
             TagKey<Biome> biomeBeingChecked = TagKey.create(Registries.BIOME, rl);
 
-            Optional<HolderSet.Named<Biome>> optional = level.registryAccess().lookupOrThrow(Registries.BIOME).get(biomeBeingChecked);
+            Optional<HolderSet.Named<Biome>> optional = level.registryAccess().registryOrThrow(Registries.BIOME).getTag(biomeBeingChecked);
 
             if (optional.isPresent())
             {
                 for (Holder<Biome> biomeHolder : optional.get())
                 {
-                    String biomeString = biomeHolder.getRegisteredName();
-
-                    rls.add(ResourceLocation.parse(biomeString));
+                    biomeHolder.unwrapKey().ifPresent(key -> rls.add(key.location()));
                 }
             }
         }
 
         for (ResourceLocation rl : fp.wr.biomes)
         {
-            Optional<Holder.Reference<Biome>> optional = level.registryAccess().lookupOrThrow(Registries.BIOME).get(ResourceKey.create(Registries.BIOME, rl));
+            Optional<Holder.Reference<Biome>> optional = level.registryAccess().registryOrThrow(Registries.BIOME).getHolder(ResourceKey.create(Registries.BIOME, rl));
             if (optional.isPresent()) if (!rls.contains(rl)) rls.add(rl);
         }
 
@@ -1590,22 +1587,20 @@ public record FishProperties(
         {
             TagKey<Biome> biomeBeingChecked = TagKey.create(Registries.BIOME, rl);
 
-            Optional<HolderSet.Named<Biome>> optional = level.registryAccess().lookupOrThrow(Registries.BIOME).get(biomeBeingChecked);
+            Optional<HolderSet.Named<Biome>> optional = level.registryAccess().registryOrThrow(Registries.BIOME).getTag(biomeBeingChecked);
 
             if (optional.isPresent())
             {
                 for (Holder<Biome> biomeHolder : optional.get())
                 {
-                    String biomeString = biomeHolder.getRegisteredName();
-
-                    rls.add(ResourceLocation.parse(biomeString));
+                    biomeHolder.unwrapKey().ifPresent(key -> rls.add(key.location()));
                 }
             }
         }
 
         for (ResourceLocation rl : fp.wr.biomesBlacklist)
         {
-            Optional<Holder.Reference<Biome>> optional = level.registryAccess().lookupOrThrow(Registries.BIOME).get(ResourceKey.create(Registries.BIOME, rl));
+            Optional<Holder.Reference<Biome>> optional = level.registryAccess().registryOrThrow(Registries.BIOME).getHolder(ResourceKey.create(Registries.BIOME, rl));
             if (optional.isPresent()) if (!rls.contains(rl)) rls.add(rl);
         }
 
@@ -1740,7 +1735,7 @@ public record FishProperties(
         Level level = entity.level();
         List<ResourceLocation> biomes = getBiomesAsList(fp, level);
         List<ResourceLocation> blacklist = getBiomesBlacklistAsList(fp, level);
-        ResourceLocation currentBiome = level.getBiome(entity.blockPosition()).getKey().location();
+        ResourceLocation currentBiome = level.getBiome(entity.blockPosition()).unwrapKey().map(ResourceKey::location).orElse(null);
 
         if (!biomes.isEmpty() && !biomes.contains(currentBiome))
             return false;
@@ -1765,19 +1760,19 @@ public record FishProperties(
     public static boolean isSeasonCorrect(Entity entity, FishProperties fp)
     {
         //Serene Seasons check
-        if (ModList.get().isLoaded("sereneseasons") && Config.ENABLE_SEASONS.get())
+        if (FabricLoader.getInstance().isModLoaded("sereneseasons") && Config.ENABLE_SEASONS.get())
         {
             if (!SereneSeasonsCompat.canCatch(fp, entity.level())) return false;
         }
 
         //Ecliptic Seasons check
-        if (ModList.get().isLoaded("eclipticseasons") && Config.ENABLE_SEASONS.get())
+        if (FabricLoader.getInstance().isModLoaded("eclipticseasons") && Config.ENABLE_SEASONS.get())
         {
             if (!EclipticSeasonsCompat.canCatch(fp, entity.level())) return false;
         }
 
         //TerraFirmaCraft Seasons check
-        if (ModList.get().isLoaded("tfc") && Config.ENABLE_SEASONS.get())
+        if (FabricLoader.getInstance().isModLoaded("tfc") && Config.ENABLE_SEASONS.get())
         {
             if (!TerraFirmaCraftSeasonsCompat.canCatch(fp, entity.level())) return false;
         }

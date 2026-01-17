@@ -1,9 +1,9 @@
 package com.wdiscute.starcatcher.registry.custom.minigamemodifiers;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 public abstract class AbstractMinigameModifier
 {
@@ -47,14 +47,14 @@ public abstract class AbstractMinigameModifier
 
     public void onKeyReleased(int key, int scanCode, int keyModifiers){}
 
-    public void renderBackground(GuiGraphics guiGraphics, float partialTick, int width, int height){};
+    public void renderBackground(GuiGraphics context, float partialTick, int width, int height){};
 
-    public void renderForeground(GuiGraphics guiGraphics, float partialTick, int width, int height){};
+    public void renderForeground(GuiGraphics context, float partialTick, int width, int height){};
 
     /**
      * Disables rendering the included pointer
      * <p>
-     * Still renders {@link #renderOnPointer(GuiGraphics, PoseStack, float)}
+     * Still renders {@link #renderOnPointer(DrawContext, PoseStack, float)}
      */
     public boolean disablePointerRendering(){
         return false;
@@ -63,14 +63,14 @@ public abstract class AbstractMinigameModifier
     /**
      * Has the correctly rotated poseStack already
      */
-    public void renderOnPointer(GuiGraphics guiGraphics, PoseStack poseStack, float partialTick){};
+    public void renderOnPointer(GuiGraphics context, PoseStack matrices, float partialTick){};
 
 
     public boolean disableSweetSpotRendering(ActiveSweetSpot spot){
         return false;
     }
 
-    public void renderOnSweetSpot(GuiGraphics guiGraphics, PoseStack poseStack, ActiveSweetSpot spot, float partialTick){
+    public void renderOnSweetSpot(GuiGraphics context, PoseStack matrices, ActiveSweetSpot spot, float partialTick){
 
     };
 

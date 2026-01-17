@@ -1,37 +1,44 @@
 package com.wdiscute.starcatcher.io.network;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.StarcatcherClient;
 import com.wdiscute.starcatcher.storage.FishProperties;
-import io.netty.buffer.ByteBuf;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record FishCaughtPayload(FishProperties fp, boolean newFish, int size, int weight) implements CustomPacketPayload {
 
-    public static final Type<FishCaughtPayload> TYPE = new Type<>(Starcatcher.rl("fish_caught"));
+    public static final CustomPacketPayload.Type<FishCaughtPayload> ID = new CustomPacketPayload.Type<>(Starcatcher.id("fish_caught"));
 
-    public static final StreamCodec<ByteBuf, FishCaughtPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.fromCodec(FishProperties.CODEC),
+    public static final StreamCodec<RegistryFriendlyByteBuf, FishCaughtPayload> CODEC = StreamCodec.composite(
+            FishProperties.STREAM_CODEC,
             FishCaughtPayload::fp,
             ByteBufCodecs.BOOL,
             FishCaughtPayload::newFish,
-            ByteBufCodecs.INT,
+            ByteBufCodecs.VAR_INT,
             FishCaughtPayload::size,
-            ByteBufCodecs.INT,
+            ByteBufCodecs.VAR_INT,
             FishCaughtPayload::weight,
             FishCaughtPayload::new
     );
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return ID;
     }
 
-    public void handle(IPayloadContext context) {
-        context.enqueueWork(() -> {
-            Starcatcher.fishCaughtToast(fp(), newFish(), size(), weight());
-        });
+    @Environment(EnvType.CLIENT)
+    public static class ClientHandler implements ClientPlayNetworking.PlayPayloadHandler<FishCaughtPayload> {
+        @Override
+        public void receive(FishCaughtPayload payload, ClientPlayNetworking.Context context) {
+            context.client().execute(() -> {
+                StarcatcherClient.fishCaughtToast(payload.fp(), payload.newFish(), payload.size(), payload.weight());
+            });
+        }
     }
 }

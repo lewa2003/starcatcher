@@ -3,22 +3,25 @@ package com.wdiscute.starcatcher.advancement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.*;
+import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
+import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-public class MinigameCompletedTrigger extends SimpleCriterionTrigger<MinigameCompletedTrigger.Instance> {
+public class MinigameCompletedTrigger extends SimpleCriterionTrigger<MinigameCompletedTrigger.Conditions> {
 
     @Override
-    public @NotNull Codec<Instance> codec() {
-        return Instance.CODEC;
+    public @NotNull Codec<Conditions> codec() {
+        return Conditions.CODEC;
     }
 
     public void trigger(ServerPlayer player, int hits, boolean perfect, boolean completedTreasure, int time, Holder<Item> caught) {
@@ -30,36 +33,22 @@ public class MinigameCompletedTrigger extends SimpleCriterionTrigger<MinigameCom
     }
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-    public static class Instance implements SimpleInstance {
-        private static final Codec<Instance> CODEC = RecordCodecBuilder.create(i -> i.group(
-                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(in -> in.player),
-                Codec.BOOL.optionalFieldOf("perfect", false).forGetter(in -> in.perfect),
-                Codec.BOOL.optionalFieldOf("treasure", false).forGetter(in -> in.completedTreasure),
-                RegistryCodecs.homogeneousList(Registries.ITEM).optionalFieldOf("caught").forGetter(in -> in.caught),
-                MinMaxBounds.Ints.CODEC.optionalFieldOf("time").forGetter(in -> in.time),
-                MinMaxBounds.Ints.CODEC.optionalFieldOf("hits").forGetter(in -> in.hits)
-        ).apply(i, Instance::new));
-
-        private final Optional<ContextAwarePredicate> player;
-        private final boolean perfect;
-        private final boolean completedTreasure;
-        private final Optional<HolderSet<Item>> caught;
-        private final Optional<MinMaxBounds.Ints> time;
-        private final Optional<MinMaxBounds.Ints> hits;
-
-        public Instance(Optional<ContextAwarePredicate> player, boolean perfect, boolean completedTreasure, Optional<HolderSet<Item>> caught, Optional<MinMaxBounds.Ints> time, Optional<MinMaxBounds.Ints> hits) {
-            this.player = player;
-            this.perfect = perfect;
-            this.completedTreasure = completedTreasure;
-            this.caught = caught;
-            this.time = time;
-            this.hits = hits;
-        }
-
-        @Override
-        public @NotNull Optional<ContextAwarePredicate> player() {
-            return player;
-        }
+    public record Conditions(
+            Optional<ContextAwarePredicate> player,
+            boolean perfect,
+            boolean completedTreasure,
+            Optional<HolderSet<Item>> caught,
+            Optional<MinMaxBounds.Ints> time,
+            Optional<MinMaxBounds.Ints> hits
+    ) implements SimpleCriterionTrigger.SimpleInstance {
+        private static final Codec<Conditions> CODEC = RecordCodecBuilder.create(i -> i.group(
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
+                Codec.BOOL.optionalFieldOf("perfect", false).forGetter(Conditions::perfect),
+                Codec.BOOL.optionalFieldOf("treasure", false).forGetter(Conditions::completedTreasure),
+                RegistryCodecs.homogeneousList(Registries.ITEM).optionalFieldOf("caught").forGetter(Conditions::caught),
+                MinMaxBounds.Ints.CODEC.optionalFieldOf("time").forGetter(Conditions::time),
+                MinMaxBounds.Ints.CODEC.optionalFieldOf("hits").forGetter(Conditions::hits)
+        ).apply(i, Conditions::new));
 
         public boolean test(int hits, boolean perfect, boolean completedTreasure, int time, Holder<Item> caught) {
             return !this.perfect || perfect &&
@@ -108,8 +97,8 @@ public class MinigameCompletedTrigger extends SimpleCriterionTrigger<MinigameCom
             return this;
         }
 
-        public Criterion<Instance> build() {
-            return MinigameCompletedTrigger.this.createCriterion(new Instance(
+        public Criterion<Conditions> build() {
+            return MinigameCompletedTrigger.this.createCriterion(new Conditions(
                     Optional.ofNullable(this.player),
                     perfect,
                     treasure,

@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 
 public class ModifierShapelessRecipe implements CraftingRecipe
@@ -32,14 +34,14 @@ public class ModifierShapelessRecipe implements CraftingRecipe
         this.category = category;
         this.result = result;
         this.ingredients = ingredients;
-        this.isSimple = ingredients.stream().allMatch(Ingredient::isSimple);
+        this.isSimple = ingredients.stream().allMatch(Ingredient::isEmpty);
         this.modifiers = modifiers;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends CraftingRecipe> getSerializer()
     {
-        return ModRecipes.MODIFIER_SHAPELESS_RECIPE.get();
+        return ModRecipes.MODIFIER_SHAPELESS_RECIPE;
     }
 
     @Override
@@ -74,11 +76,14 @@ public class ModifierShapelessRecipe implements CraftingRecipe
         }
         else if (!isSimple)
         {
-            var nonEmptyItems = new java.util.ArrayList<ItemStack>(input.ingredientCount());
-            for (var item : input.items())
-                if (!item.isEmpty())
-                    nonEmptyItems.add(item);
-            return net.neoforged.neoforge.common.util.RecipeMatcher.findMatches(nonEmptyItems, this.ingredients) != null;
+            List<ItemStack> nonEmptyItems = new ArrayList<>(input.ingredientCount());
+            for (int i = 0; i < input.size(); i++) {
+                ItemStack stack = input.getItem(i);
+                if (!stack.isEmpty()) {
+                    nonEmptyItems.add(stack);
+                }
+            }
+            return matchIngredients(nonEmptyItems, this.ingredients);
         }
         else
         {
@@ -88,14 +93,43 @@ public class ModifierShapelessRecipe implements CraftingRecipe
         }
     }
 
+    /**
+     * Simple ingredient matching for shapeless recipes.
+     * Checks if ingredients can be matched to input items in any order.
+     */
+    private static boolean matchIngredients(List<ItemStack> inputs, List<Ingredient> ingredients)
+    {
+        if (inputs.size() != ingredients.size()) {
+            return false;
+        }
+
+        BitSet usedInputs = new BitSet(inputs.size());
+
+        for (Ingredient ingredient : ingredients)
+        {
+            boolean found = false;
+            for (int i = 0; i < inputs.size(); i++)
+            {
+                if (!usedInputs.get(i) && ingredient.test(inputs.get(i)))
+                {
+                    usedInputs.set(i);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries)
     {
         return this.result.copy();
     }
 
-    /**
-     * Used to determine if this recipe can fit in a grid of the given width/height
-     */
     @Override
     public boolean canCraftInDimensions(int width, int height)
     {
@@ -105,35 +139,34 @@ public class ModifierShapelessRecipe implements CraftingRecipe
     public static class Serializer implements RecipeSerializer<ModifierShapelessRecipe>
     {
         private static final MapCodec<ModifierShapelessRecipe> CODEC = RecordCodecBuilder.mapCodec(
-                p_340779_ -> p_340779_.group(
-                                Codec.STRING.optionalFieldOf("group", "").forGetter(p_301127_ -> p_301127_.group),
-                                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(p_301133_ -> p_301133_.category),
-                                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(p_301142_ -> p_301142_.result),
-                                Ingredient.CODEC_NONEMPTY
+                instance -> instance.group(
+                                Codec.STRING.optionalFieldOf("group", "").forGetter(r -> r.group),
+                                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(r -> r.category),
+                                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
+                                Ingredient.CODEC
                                         .listOf()
                                         .fieldOf("ingredients")
                                         .flatXmap(
-                                                p_301021_ ->
-                                                {
-                                                    Ingredient[] aingredient = p_301021_.toArray(Ingredient[]::new); // Neo skip the empty check and immediately create the array.
-                                                    if (aingredient.length == 0)
+                                                list -> {
+                                                    Ingredient[] ingredients = list.toArray(Ingredient[]::new);
+                                                    if (ingredients.length == 0)
                                                     {
                                                         return DataResult.error(() -> "No ingredients for shapeless recipe");
                                                     }
-                                                    else
+                                                    else if (ingredients.length > 9)
                                                     {
-                                                        return aingredient.length > 3 * 3
-                                                                ? DataResult.error(() -> "Too many ingredients for shapeless recipe. The maximum is: %s".formatted(3 * 3))
-                                                                : DataResult.success(NonNullList.of(Ingredient.EMPTY, aingredient));
+                                                        return DataResult.error(() -> "Too many ingredients for shapeless recipe. The maximum is: 9");
                                                     }
+                                                    return DataResult.success(NonNullList.of(Ingredient.EMPTY, ingredients));
                                                 },
                                                 DataResult::success
                                         )
-                                        .forGetter(p_300975_ -> p_300975_.ingredients),
-                                ResourceLocation.CODEC.listOf().fieldOf("modifiers").forGetter(p_311730_ -> p_311730_.modifiers)
+                                        .forGetter(r -> r.ingredients),
+                                ResourceLocation.CODEC.listOf().fieldOf("modifiers").forGetter(r -> r.modifiers)
                         )
-                        .apply(p_340779_, ModifierShapelessRecipe::new)
+                        .apply(instance, ModifierShapelessRecipe::new)
         );
+
         public static final StreamCodec<RegistryFriendlyByteBuf, ModifierShapelessRecipe> STREAM_CODEC = StreamCodec.of(
                 ModifierShapelessRecipe.Serializer::toNetwork, ModifierShapelessRecipe.Serializer::fromNetwork
         );
@@ -152,14 +185,14 @@ public class ModifierShapelessRecipe implements CraftingRecipe
 
         private static ModifierShapelessRecipe fromNetwork(RegistryFriendlyByteBuf buffer)
         {
-            String s = buffer.readUtf();
-            CraftingBookCategory craftingbookcategory = buffer.readEnum(CraftingBookCategory.class);
-            int i = buffer.readVarInt();
-            NonNullList<Ingredient> nonnulllist = NonNullList.withSize(i, Ingredient.EMPTY);
-            nonnulllist.replaceAll(p_319735_ -> Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
-            ItemStack itemstack = ItemStack.STREAM_CODEC.decode(buffer);
+            String group = buffer.readUtf();
+            CraftingBookCategory category = buffer.readEnum(CraftingBookCategory.class);
+            int size = buffer.readVarInt();
+            NonNullList<Ingredient> ingredients = NonNullList.withSize(size, Ingredient.EMPTY);
+            ingredients.replaceAll(ingredient -> Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
+            ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
             List<ResourceLocation> modifiers = ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buffer);
-            return new ModifierShapelessRecipe(s, craftingbookcategory, itemstack, nonnulllist, modifiers);
+            return new ModifierShapelessRecipe(group, category, result, ingredients, modifiers);
         }
 
         private static void toNetwork(RegistryFriendlyByteBuf buffer, ModifierShapelessRecipe recipe)
@@ -177,6 +210,4 @@ public class ModifierShapelessRecipe implements CraftingRecipe
             ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buffer, recipe.modifiers);
         }
     }
-
-
 }

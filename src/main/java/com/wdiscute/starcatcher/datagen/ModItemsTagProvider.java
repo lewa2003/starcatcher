@@ -1,105 +1,93 @@
 package com.wdiscute.starcatcher.datagen;
 
-import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.StarcatcherTags;
 import com.wdiscute.starcatcher.registry.ModItems;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.concurrent.CompletableFuture;
 
-public class ModItemsTagProvider extends ItemTagsProvider
+public class ModItemsTagProvider extends FabricTagProvider.ItemTagProvider
 {
-
-    public ModItemsTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
-                               CompletableFuture<TagLookup<Block>> blockTags, @Nullable ExistingFileHelper existingFileHelper)
+    public ModItemsTagProvider(FabricDataOutput output,
+                               CompletableFuture<HolderLookup.Provider> completableFuture,
+                               FabricTagProvider.BlockTagProvider blockTagProvider)
     {
-        super(output, lookupProvider, blockTags, Starcatcher.MOD_ID, existingFileHelper);
+        super(output, completableFuture, blockTagProvider);
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider)
+    protected void addTags(HolderLookup.Provider wrapperLookup)
     {
-        //fishes, cat_food, foods/raw_fish
-        for (var item : ModItems.FISH_REGISTRY.getEntries())
+        // Fishes, cat_food, foods/raw_fish
+        for (Item item : ModItems.getFishItems())
         {
-            tag(ItemTags.FISHES).add(item.get());
-            tag(ItemTags.CAT_FOOD).add(item.get());
-            tag(Tags.Items.FOODS_RAW_FISH).add(item.get());
-            tag(StarcatcherTags.BUCKETABLE_FISHES).add(item.get());
+            getOrCreateTagBuilder(ItemTags.FISHES).add(item);
+            getOrCreateTagBuilder(ItemTags.CAT_FOOD).add(item);
+            getOrCreateTagBuilder(ConventionalItemTags.RAW_FISH_FOODS).add(item);
+            getOrCreateTagBuilder(StarcatcherTags.BUCKETABLE_FISHES).add(item);
         }
 
-        //todo figure out what to do with crabs tags?
-
-        //baits tag
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.BAITS_REGISTRY.getEntries())
+        // Baits tag
+        for (Item item : ModItems.getBaitItems())
         {
-            tag(StarcatcherTags.BAITS).add(item.get());
+            getOrCreateTagBuilder(StarcatcherTags.BAITS).add(item);
         }
 
-        //templates tag
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.TEMPLATES_REGISTRY.getEntries())
+        // Templates tag
+        for (Item item : ModItems.getTemplateItems())
         {
-            tag(StarcatcherTags.TEMPLATES).add(item.get());
+            getOrCreateTagBuilder(StarcatcherTags.TEMPLATES).add(item);
         }
 
-        //Equipment tag
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.RODS_REGISTRY.getEntries())
+        // Equipment tag
+        for (Item item : ModItems.getRodItems())
         {
-            if(!item.is(ModItems.ROD)) tag(StarcatcherTags.EQUIPMENTS).add(item.get());
-            //todo add hats and stuff
+            if (item != ModItems.ROD)
+            {
+                getOrCreateTagBuilder(StarcatcherTags.EQUIPMENTS).add(item);
+            }
         }
 
+        // Gadgets
+        getOrCreateTagBuilder(StarcatcherTags.GADGETS).add(ModItems.FISH_RADAR);
 
-        //gadgets
-        tag(StarcatcherTags.GADGETS).add(ModItems.FISH_RADAR.get());
+        // Extra baits
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).add(Items.BUCKET);
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).add(Items.WITHER_SKELETON_SKULL);
 
-        //extra baits
-        tag(StarcatcherTags.BAITS).add(Items.BUCKET);
-        tag(StarcatcherTags.BAITS).add(Items.WITHER_SKELETON_SKULL);
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).addOptional(ResourceLocation.fromNamespaceAndPath("fishofthieves", "earthworms"));
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).addOptional(ResourceLocation.fromNamespaceAndPath("fishofthieves", "grubs"));
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).addOptional(ResourceLocation.fromNamespaceAndPath("fishofthieves", "leeches"));
 
-        tag(StarcatcherTags.BAITS).addOptional(rl("fishofthieves", "earthworms"));
-        tag(StarcatcherTags.BAITS).addOptional(rl("fishofthieves", "grubs"));
-        tag(StarcatcherTags.BAITS).addOptional(rl("fishofthieves", "leeches"));
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).addOptional(ResourceLocation.fromNamespaceAndPath("tfc", "food/bluegill"));
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).addOptional(ResourceLocation.fromNamespaceAndPath("tfc", "food/cod"));
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).addOptional(ResourceLocation.fromNamespaceAndPath("tfc", "food/salmon"));
+        getOrCreateTagBuilder(StarcatcherTags.BAITS).addOptional(ResourceLocation.fromNamespaceAndPath("tfc", "food/tropical_fish"));
 
-        tag(StarcatcherTags.BAITS).addOptional(rl("tfc", "food/bluegill"));
-        tag(StarcatcherTags.BAITS).addOptional(rl("tfc", "food/cod"));
-        tag(StarcatcherTags.BAITS).addOptional(rl("tfc", "food/salmon"));
-        tag(StarcatcherTags.BAITS).addOptional(rl("tfc", "food/tropical_fish"));
-
-        //hooks tag
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.HOOKS_REGISTRY.getEntries())
+        // Hooks tag
+        for (Item item : ModItems.getHookItems())
         {
-            tag(StarcatcherTags.HOOKS).add(item.get());
+            getOrCreateTagBuilder(StarcatcherTags.HOOKS).add(item);
         }
 
-        //bobbers tag
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.BOBBERS_REGISTRY.getEntries())
+        // Bobbers tag
+        for (Item item : ModItems.getBobberItems())
         {
-            tag(StarcatcherTags.BOBBERS).add(item.get());
+            getOrCreateTagBuilder(StarcatcherTags.BOBBERS).add(item);
         }
 
-        //rods and tools/fishing_rod
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.RODS_REGISTRY.getEntries())
+        // Rods and tools/fishing_rod
+        for (Item item : ModItems.getRodItems())
         {
-            tag(Tags.Items.TOOLS_FISHING_ROD).add(item.get());
-            tag(StarcatcherTags.RODS).add(item.get());
+            getOrCreateTagBuilder(ConventionalItemTags.FISHING_ROD_TOOLS).add(item);
+            getOrCreateTagBuilder(StarcatcherTags.RODS).add(item);
         }
-    }
-
-
-    public static ResourceLocation rl(String ns, String path)
-    {
-        return ResourceLocation.fromNamespaceAndPath(ns, path);
     }
 }

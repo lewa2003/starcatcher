@@ -18,7 +18,7 @@ public class DGTrophies
 
     private static ResourceKey<TrophyProperties> createKey(TrophyProperties tp)
     {
-        return ResourceKey.create(Starcatcher.TROPHY_REGISTRY, tp.fish().getKey().location());
+        return ResourceKey.create(Starcatcher.TROPHY_REGISTRY, tp.fish().getKey().orElseThrow().location());
     }
 
     private static void register(BootstrapContext<TrophyProperties> context, TrophyProperties.Builder builder)
@@ -136,14 +136,14 @@ public class DGTrophies
 
         register(
                 context, TrophyProperties.builder().setFishProperties(
-                                overworldDeepslateFish(BuiltInRegistries.ITEM.wrapAsHolder(Items.DIAMOND)))
+                                overworldDeepslateFish(Items.DIAMOND.builtInRegistryHolder()))
                         .setTrophyType(TrophyProperties.TrophyType.EXTRA)
                         .withProgress(FishProperties.Rarity.RARE, new TrophyProperties.RarityProgress(1, 4))
         );
 
         register(
                 context, TrophyProperties.builder().setFishProperties(
-                                netherLavaFish(BuiltInRegistries.ITEM.wrapAsHolder(Items.GOLD_BLOCK)))
+                                netherLavaFish(Items.GOLD_BLOCK.builtInRegistryHolder()))
                         .setTrophyType(TrophyProperties.TrophyType.EXTRA)
                         .withProgress(FishProperties.Rarity.LEGENDARY, new TrophyProperties.RarityProgress(3, 0))
                         .setChanceToCatch(33)
@@ -151,7 +151,7 @@ public class DGTrophies
 
         register(
                 context, TrophyProperties.builder().setFishProperties(
-                                netherLavaFish(BuiltInRegistries.ITEM.wrapAsHolder(Items.NETHERITE_SCRAP)))
+                                netherLavaFish(Items.NETHERITE_SCRAP.builtInRegistryHolder()))
                         .setTrophyType(TrophyProperties.TrophyType.EXTRA)
                         .withProgress(FishProperties.Rarity.LEGENDARY, new TrophyProperties.RarityProgress(0, 10))
                         .setChanceToCatch(5)
@@ -160,7 +160,7 @@ public class DGTrophies
 
         register(
                 context, TrophyProperties.builder().setFishProperties(
-                                netherLavaFish(BuiltInRegistries.ITEM.wrapAsHolder(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)))
+                                netherLavaFish(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE.builtInRegistryHolder()))
                         .setTrophyType(TrophyProperties.TrophyType.EXTRA)
                         .setChanceToCatch(1)
                         .setRepeatable(true)

@@ -11,11 +11,9 @@ import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -91,6 +89,6 @@ public class StarcatcherEmiRecipe implements EmiRecipe {
 
         widgets.addTexture(EmiTexture.EMPTY_ARROW, 45, 2);
 
-        widgets.addSlot(EmiIngredient.of(Ingredient.of(is)), 73, 2).recipeContext(this);
+        widgets.addSlot(EmiIngredient.of(Ingredient.ofStacks(is)), 73, 2).recipeContext(this);
     }
 }

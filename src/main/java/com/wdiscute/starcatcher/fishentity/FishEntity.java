@@ -70,7 +70,7 @@ public class FishEntity extends AbstractFish
     public void tick()
     {
         super.tick();
-        if(getBodyArmorItem().isEmpty() && !level().isClientSide)
+        if(getBodyArmorItem().isEmpty() && !level().isClientSideSide)
         {
             shouldDropItem = false;
             List<FishProperties> available = new ArrayList<>();
@@ -108,7 +108,7 @@ public class FishEntity extends AbstractFish
     @Override
     public ItemStack getBucketItemStack()
     {
-        ItemStack is = new ItemStack(ModItems.STARCAUGHT_BUCKET.get());
+        ItemStack is = new ItemStack(ModItems.STARCAUGHT_BUCKET);
         ModDataComponents.set(is, ModDataComponents.BUCKETED_FISH, new SingleStackContainer(getBodyArmorItem().copy()));
         return is;
     }

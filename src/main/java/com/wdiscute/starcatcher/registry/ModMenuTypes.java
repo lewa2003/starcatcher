@@ -3,35 +3,24 @@ package com.wdiscute.starcatcher.registry;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.rod.FishingRodMenu;
 import com.wdiscute.starcatcher.tournament.StandMenu;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.network.IContainerFactory;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.function.Supplier;
+public class ModMenuTypes {
 
-public class ModMenuTypes
-{
-    public static final DeferredRegister<MenuType<?>> MENUS =
-            DeferredRegister.create(Registries.MENU, Starcatcher.MOD_ID);
+    public static final MenuType<FishingRodMenu> FISHING_ROD_MENU =
+            Registry.register(BuiltInRegistries.MENU,
+                    Starcatcher.id("fishing_rod_menu"),
+                    new ExtendedScreenHandlerType<>(FishingRodMenu::new, FishingRodMenu.DATA_CODEC));
 
-    public static final Supplier<MenuType<FishingRodMenu>> FISHING_ROD_MENU =
-            registerMenuType("fishing_rod_menu", FishingRodMenu::new);
+    public static final MenuType<StandMenu> STAND_MENU =
+            Registry.register(BuiltInRegistries.MENU,
+                    Starcatcher.id("stand_menu"),
+                    new ExtendedScreenHandlerType<>(StandMenu::new, StandMenu.DATA_CODEC));
 
-    public static final Supplier<MenuType<StandMenu>> STAND_MENU =
-            registerMenuType("stand_menu", StandMenu::new);
-
-
-    private static <T extends AbstractContainerMenu>DeferredHolder<MenuType<?>, MenuType<T>> registerMenuType(String name,
-                                                                                                              IContainerFactory<T> factory) {
-        return MENUS.register(name, () -> IMenuTypeExtension.create(factory));
-    }
-
-    public static void register(IEventBus eventBus) {
-        MENUS.register(eventBus);
+    public static void register() {
+        Starcatcher.LOGGER.info("Registering ModMenuTypes for " + Starcatcher.MOD_ID);
     }
 }

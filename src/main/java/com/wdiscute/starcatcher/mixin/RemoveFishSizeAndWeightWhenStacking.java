@@ -1,48 +1,41 @@
 package com.wdiscute.starcatcher.mixin;
 
 import com.wdiscute.starcatcher.io.ModDataComponents;
-import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickAction;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ItemStack.class)
+/**
+ * Mixin to remove fish size/weight data when stacking fish items.
+ * This ensures that fish with different sizes/weights can still stack together.
+ */
+@Mixin(AbstractContainerMenu.class)
 public class RemoveFishSizeAndWeightWhenStacking
 {
-
-    @Inject(at = @At("HEAD"), method = "overrideOtherStackedOnMe")
-    private void stackedOnMe(ItemStack stack, Slot slot, ClickAction action, Player player, SlotAccess access, CallbackInfoReturnable<Boolean> cir)
+    @Inject(at = @At("HEAD"), method = "doClick")
+    private void onSlotClick(int slotIndex, int button, net.minecraft.world.inventory.ClickType clickType, Player player, CallbackInfo ci)
     {
-        ItemStack thisItem = (ItemStack) (Object)this;
+        AbstractContainerMenu handler = (AbstractContainerMenu) (Object) this;
 
-        if(stack.is(thisItem.getItem()))
+        if (slotIndex < 0 || slotIndex >= handler.slots.size()) return;
+
+        Slot slot = handler.slots.get(slotIndex);
+        ItemStack cursorStack = handler.getCarried();
+        ItemStack slotStack = slot.getItem();
+
+        // If combining same items, remove size/weight data
+        if (!cursorStack.isEmpty() && !slotStack.isEmpty() && ItemStack.isSameItem(cursorStack, slotStack))
         {
-            ModDataComponents.remove(stack, ModDataComponents.SIZE_AND_WEIGHT);
-            ModDataComponents.remove(stack, ModDataComponents.FISH_PROPERTIES);
-            ModDataComponents.remove(thisItem, ModDataComponents.SIZE_AND_WEIGHT);
-            ModDataComponents.remove(thisItem, ModDataComponents.FISH_PROPERTIES);
-        }
-
-    }
-
-    @Inject(at = @At("HEAD"), method = "overrideStackedOnOther")
-    private void stackedOnMe(Slot slot, ClickAction action, Player player, CallbackInfoReturnable<Boolean> cir)
-    {
-        ItemStack itemBeingClickedOn = player.getSlot(slot.index).get();
-        ItemStack itemInHand = (ItemStack) (Object)this;
-
-        if(itemBeingClickedOn.is(itemInHand.getItem()))
-        {
-            ModDataComponents.remove(itemInHand,  ModDataComponents.SIZE_AND_WEIGHT);
-            ModDataComponents.remove(itemInHand, ModDataComponents.FISH_PROPERTIES);
-            ModDataComponents.remove(itemBeingClickedOn,ModDataComponents.SIZE_AND_WEIGHT);
-            ModDataComponents.remove(itemBeingClickedOn, ModDataComponents.FISH_PROPERTIES);
+            ModDataComponents.remove(cursorStack, ModDataComponents.SIZE_AND_WEIGHT);
+            ModDataComponents.remove(cursorStack, ModDataComponents.FISH_PROPERTIES);
+            ModDataComponents.remove(slotStack, ModDataComponents.SIZE_AND_WEIGHT);
+            ModDataComponents.remove(slotStack, ModDataComponents.FISH_PROPERTIES);
         }
     }
-
 }

@@ -3,18 +3,17 @@ package com.wdiscute.starcatcher.storage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.io.ExtraComposites;
-import com.wdiscute.starcatcher.io.ModDataAttachments;
+import com.wdiscute.starcatcher.U;
 import com.wdiscute.starcatcher.io.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.registry.ModItems;
 import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumMap;
@@ -42,7 +41,7 @@ public record TrophyProperties(
      */
     @Deprecated(forRemoval = true)
     public static final TrophyProperties DEFAULT = new TrophyProperties(
-            FishProperties.builder().withFish(ModItems.MISSINGNO).build(),
+            FishProperties.builder().withFish(U.holderItem(ModItems.MISSINGNO)).build(),
             false,
             TrophyType.EXTRA,
             RarityProgress.DEFAULT,
@@ -94,7 +93,7 @@ public record TrophyProperties(
 
     public static class Builder
     {
-        private FishProperties.Builder fp = FishProperties.builder().withFish(ModItems.MISSINGNO);
+        private FishProperties.Builder fp = FishProperties.builder().withFish(U.holderItem(ModItems.MISSINGNO));
         private boolean hide_until_caught = false;
         private TrophyType trophyType = TrophyType.EXTRA;
         private RarityProgress all = RarityProgress.DEFAULT;
@@ -196,7 +195,10 @@ public record TrophyProperties(
         EXTRA("extra");
 
         public static final Codec<TrophyType> CODEC = StringRepresentable.fromEnum(TrophyType::values);
-        public static final StreamCodec<FriendlyByteBuf, TrophyType> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(TrophyType.class);
+        public static final StreamCodec<FriendlyByteBuf, TrophyType> STREAM_CODEC = StreamCodec.of(
+                (buf, value) -> buf.writeEnum(value),
+                buf -> buf.readEnum(TrophyType.class)
+        );
         private final String key;
 
         TrophyType(String key)
@@ -204,6 +206,7 @@ public record TrophyProperties(
             this.key = key;
         }
 
+        @Override
         public @NotNull String getSerializedName()
         {
             return this.key;

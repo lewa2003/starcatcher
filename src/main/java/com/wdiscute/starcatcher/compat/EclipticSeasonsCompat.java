@@ -1,8 +1,9 @@
 package com.wdiscute.starcatcher.compat;
 
-import com.teamtea.eclipticseasons.api.constant.solar.Season;
-import com.teamtea.eclipticseasons.api.constant.solar.SolarTerm;
-import com.teamtea.eclipticseasons.api.util.EclipticUtil;
+// TODO: Re-enable when Ecliptic Seasons Fabric API is available
+// import com.teamtea.eclipticseasons.api.constant.solar.Season;
+// import com.teamtea.eclipticseasons.api.constant.solar.SolarTerm;
+// import com.teamtea.eclipticseasons.api.util.EclipticUtil;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.storage.FishProperties.WorldRestrictions.Seasons;
 import net.minecraft.world.level.Level;
@@ -10,18 +11,25 @@ import net.minecraft.world.level.Level;
 public class EclipticSeasonsCompat
 {
 
-    public static boolean canCatch(FishProperties fp, Level level)
+    public static boolean canCatch(FishProperties fp, Level world)
     {
+        // TODO: Implement when Ecliptic Seasons Fabric is available
+        return true;
+        /*
         if (!fp.wr().seasons().contains(Seasons.ALL))
         {
-            return fp.wr().seasons().contains(getSeason(level)) || fp.wr().seasons().contains(getSubSeason(level));
+            return fp.wr().seasons().contains(getSeason(world)) || fp.wr().seasons().contains(getSubSeason(world));
         }
         return true;
+        */
     }
 
-    public static Seasons getSeason(Level level)
+    public static Seasons getSeason(Level world)
     {
-        Season season =  EclipticUtil.getNowSolarTerm(level).getSeason();
+        // TODO: Implement when Ecliptic Seasons Fabric is available
+        return Seasons.ALL;
+        /*
+        Season season =  EclipticUtil.getNowSolarTerm(world).getSeason();
         return switch (season)
         {
             case NONE -> Seasons.ALL;
@@ -31,12 +39,16 @@ public class EclipticSeasonsCompat
             case AUTUMN -> Seasons.AUTUMN;
             default -> Seasons.WINTER;
         };
+        */
     }
 
 
-    public static Seasons getSubSeason(Level level)
+    public static Seasons getSubSeason(Level world)
     {
-        SolarTerm season = EclipticUtil.getNowSolarTerm(level);
+        // TODO: Implement when Ecliptic Seasons Fabric is available
+        return Seasons.ALL;
+        /*
+        SolarTerm season = EclipticUtil.getNowSolarTerm(world);
         return switch (season)
         {
             case NONE -> Seasons.ALL;
@@ -57,6 +69,7 @@ public class EclipticSeasonsCompat
             case HEAVY_SNOW, WINTER_SOLSTICE -> Seasons.MID_WINTER;
             case LESSER_COLD, GREATER_COLD -> Seasons.LATE_WINTER;
         };
+        */
     }
 
 }

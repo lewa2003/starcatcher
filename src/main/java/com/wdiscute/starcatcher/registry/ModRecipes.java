@@ -4,29 +4,29 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.recipe.FishingRodSmithingRecipe;
 import com.wdiscute.starcatcher.recipe.ModifierShapedRecipe;
 import com.wdiscute.starcatcher.recipe.ModifierShapelessRecipe;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
 
-import java.util.function.Supplier;
+public class ModRecipes {
 
-public class ModRecipes
-{
-    public static final DeferredRegister<RecipeSerializer<?>> REGISTRY =
-            DeferredRegister.create(Registries.RECIPE_SERIALIZER, Starcatcher.MOD_ID);
+    public static final RecipeSerializer<FishingRodSmithingRecipe> FISHING_ROD_SMITHING =
+            Registry.register(Registries.RECIPE_SERIALIZER,
+                    ResourceLocation.of(Starcatcher.MOD_ID, "fishing_rod_smithing"),
+                    new FishingRodSmithingRecipe.Serializer());
 
-    public static final  Supplier<RecipeSerializer<FishingRodSmithingRecipe>> FISHING_ROD_SMITHING =
-            REGISTRY.register("fishing_rod_smithing", FishingRodSmithingRecipe.Serializer::new);
+    public static final RecipeSerializer<ModifierShapedRecipe> MODIFIER_SHAPED_RECIPE =
+            Registry.register(Registries.RECIPE_SERIALIZER,
+                    ResourceLocation.of(Starcatcher.MOD_ID, "modifier_shaped_recipe"),
+                    new ModifierShapedRecipe.Serializer());
 
-    public static final  Supplier<RecipeSerializer<ModifierShapedRecipe>> MODIFIER_SHAPED_RECIPE =
-            REGISTRY.register("modifier_shaped_recipe", ModifierShapedRecipe.Serializer::new);
+    public static final RecipeSerializer<ModifierShapelessRecipe> MODIFIER_SHAPELESS_RECIPE =
+            Registry.register(Registries.RECIPE_SERIALIZER,
+                    ResourceLocation.of(Starcatcher.MOD_ID, "modifier_shapeless_recipe"),
+                    new ModifierShapelessRecipe.Serializer());
 
-    public static final  Supplier<RecipeSerializer<ModifierShapelessRecipe>> MODIFIER_SHAPELESS_RECIPE =
-            REGISTRY.register("modifier_shapeless_recipe", ModifierShapelessRecipe.Serializer::new);
-
-    public static void register(IEventBus eventBus)
-    {
-        REGISTRY.register(eventBus);
+    public static void register() {
+        Starcatcher.LOGGER.info("Registering ModRecipes for " + Starcatcher.MOD_ID);
     }
 }

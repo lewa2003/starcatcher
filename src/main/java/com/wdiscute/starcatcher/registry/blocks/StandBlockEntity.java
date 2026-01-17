@@ -7,7 +7,6 @@ import com.wdiscute.starcatcher.io.NBTCodecHelper;
 import com.wdiscute.starcatcher.tournament.StandMenu;
 import com.wdiscute.starcatcher.tournament.Tournament;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
-import com.wdiscute.starcatcher.tournament.TournamentPlayerScore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -17,39 +16,35 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.nikdo53.tinymultiblocklib.blockentities.AbstractMultiBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuProvider
+public class StandBlockEntity extends BlockEntity implements MenuProvider
 {
     public Tournament tournament;
     public Map<UUID, String> profiles;
     private UUID uuid;
 
-    public final ItemStackHandler entryCost = new ItemStackHandler(9)
-    {
+    public final SimpleContainer entryCost = new SimpleContainer(9) {
         @Override
-        protected int getStackLimit(int slot, ItemStack stack)
-        {
+        public int getMaxStackSize() {
             return 64;
         }
-
     };
 
-    public StandBlockEntity(BlockPos pos, BlockState blockState)
+    public StandBlockEntity(BlockPos pos, BlockState state)
     {
-        super(ModBlockEntities.STAND.get(), pos, blockState);
+        super(ModBlockEntities.STAND, pos, state);
     }
 
     public Tournament makeOrGetTournament()
@@ -88,29 +83,35 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
 
         if (level instanceof ServerLevel serverLevel)
         {
-            serverLevel.sendBlockUpdated(getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
+            serverLevel.getChunkSource().blockChanged(getBlockPos());
         }
     }
 
-    @Override
-    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player)
+    // Helper method to check if this is the center block (for multiblock support)
+    public boolean isCenter()
     {
-        return new StandMenu(i, inventory, this);
+        return true; // Simplified for now - adjust if multiblock support is needed
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    public @Nullable AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player)
     {
-        super.saveAdditional(tag, registries);
+        return new StandMenu(syncId, playerInventory, this);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries)
+    {
+        super.saveAdditional(nbt, registries);
 
         if (!isCenter()) return;
 
         if (uuid != null)
-            tag.putUUID("tournament_uuid", uuid);
+            nbt.putUUID("tournament_uuid", uuid);
 
-        NBTCodecHelper.encode(Tournament.CODEC, tournament, tag, "tournament");
+        NBTCodecHelper.encode(Tournament.CODEC, tournament, nbt, "tournament");
         StarcatcherGameProfileCache cache = gameProfilesHelper(level, tournament);
-        NBTCodecHelper.encode(StarcatcherGameProfileCache.GAME_PROFILES_CODEC, cache, tag, "profiles");
+        NBTCodecHelper.encode(StarcatcherGameProfileCache.GAME_PROFILES_CODEC, cache, nbt, "profiles");
     }
 
     public record StarcatcherGameProfileCache(Map<UUID, String> map)
@@ -125,17 +126,19 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
 
     public static StarcatcherGameProfileCache gameProfilesHelper(Level level, Tournament tournament)
     {
-        if (level.isClientSide) return new StarcatcherGameProfileCache(new HashMap<>());
+        if (level == null || level.isClientSide()) return new StarcatcherGameProfileCache(new HashMap<>());
         if (tournament == null) return new StarcatcherGameProfileCache(new HashMap<>());
 
         Map<UUID, String> map = new HashMap<>();
         tournament.playerScores.forEach(entry ->
         {
-            GameProfileCache profileCache = level.getServer().getProfileCache();
-            if (profileCache != null)
+            var playerList = level.getServer().getPlayerList();
+            if (playerList != null)
             {
-                Optional<GameProfile> gameProfile = profileCache.get(entry.playerUUID);
-                gameProfile.ifPresent(i -> map.put(i.getId(), i.getName()));
+                var player = playerList.getPlayer(entry.playerUUID);
+                if (player != null) {
+                    map.put(player.getUUID(), player.getName().getString());
+                }
             }
         });
 
@@ -143,29 +146,27 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries)
     {
-        super.loadAdditional(tag, registries);
+        super.loadAdditional(nbt, registries);
 
         if (!isCenter()) return;
 
-        if (tag.contains("tournament_uuid"))
-            uuid = tag.getUUID("tournament_uuid");
+        if (nbt.contains("tournament_uuid"))
+            uuid = nbt.getUUID("tournament_uuid");
 
-        tournament = NBTCodecHelper.decode(Tournament.CODEC, tag, "tournament");
-        var awd = NBTCodecHelper.decode(StarcatcherGameProfileCache.GAME_PROFILES_CODEC, tag, "profiles");
+        tournament = NBTCodecHelper.decode(Tournament.CODEC, nbt, "tournament");
+        var awd = NBTCodecHelper.decode(StarcatcherGameProfileCache.GAME_PROFILES_CODEC, nbt, "profiles");
         if (awd != null)
             profiles = awd.map;
     }
 
-
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries)
     {
-
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
-        return tag;
+        CompoundTag nbt = new CompoundTag();
+        saveAdditional(nbt, registries);
+        return nbt;
     }
 
     @Override

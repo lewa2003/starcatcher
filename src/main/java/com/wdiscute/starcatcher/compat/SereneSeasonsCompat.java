@@ -3,24 +3,32 @@ package com.wdiscute.starcatcher.compat;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.storage.FishProperties.WorldRestrictions.Seasons;
 import net.minecraft.world.level.Level;
-import sereneseasons.api.season.Season;
-import sereneseasons.api.season.SeasonHelper;
+// TODO: Re-enable when Serene Seasons Fabric API is available
+// import sereneseasons.api.season.Season;
+// import sereneseasons.api.season.SeasonHelper;
 
 public class SereneSeasonsCompat
 {
 
-    public static boolean canCatch(FishProperties fp, Level level)
+    public static boolean canCatch(FishProperties fp, Level world)
     {
+        // TODO: Implement when Serene Seasons Fabric is available
+        return true;
+        /*
         if (!fp.wr().seasons().contains(FishProperties.WorldRestrictions.Seasons.ALL))
         {
-            return fp.wr().seasons().contains(getSeason(level)) || fp.wr().seasons().contains(getSubSeason(level));
+            return fp.wr().seasons().contains(getSeason(world)) || fp.wr().seasons().contains(getSubSeason(world));
         }
         return true;
+        */
     }
 
-    public static Seasons getSeason(Level level)
+    public static Seasons getSeason(Level world)
     {
-        Season season = SeasonHelper.getSeasonState(level).getSeason();
+        // TODO: Implement when Serene Seasons Fabric is available
+        return Seasons.ALL;
+        /*
+        Season season = SeasonHelper.getSeasonState(world).getSeason();
         return switch (season)
         {
             case SPRING -> Seasons.SPRING;
@@ -28,11 +36,15 @@ public class SereneSeasonsCompat
             case AUTUMN -> Seasons.AUTUMN;
             default -> Seasons.WINTER;
         };
+        */
     }
 
-    public static Seasons getSubSeason(Level level)
+    public static Seasons getSubSeason(Level world)
     {
-        Season.SubSeason season = SeasonHelper.getSeasonState(level).getSubSeason();
+        // TODO: Implement when Serene Seasons Fabric is available
+        return Seasons.ALL;
+        /*
+        Season.SubSeason season = SeasonHelper.getSeasonState(world).getSubSeason();
         return switch (season)
         {
             case EARLY_SPRING -> Seasons.EARLY_SPRING;
@@ -51,5 +63,6 @@ public class SereneSeasonsCompat
             case MID_WINTER -> Seasons.MID_WINTER;
             default -> Seasons.LATE_WINTER;
         };
+        */
     }
 }

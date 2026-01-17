@@ -5,13 +5,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.io.ExtraComposites;
 import com.wdiscute.starcatcher.io.SingleStackContainer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+import net.minecraft.core.UUIDUtil;
 
 import java.util.*;
 
@@ -50,10 +48,10 @@ public class Tournament
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Tournament> STREAM_CODEC = ExtraComposites.composite(
-            UUIDUtil.STREAM_CODEC, t -> t.tournamentUUID,
-            ByteBufCodecs.STRING_UTF8, t -> t.name,
+            UUIDUtil.PACKET_CODEC, t -> t.tournamentUUID,
+            ByteBufCodecs.STRING, t -> t.name,
             Status.STREAM_CODEC, t -> t.status,
-            UUIDUtil.STREAM_CODEC, t -> t.owner,
+            UUIDUtil.PACKET_CODEC, t -> t.owner,
             TournamentPlayerScore.STREAM_CODEC.apply(ByteBufCodecs.list()), t -> t.playerScores,
             TournamentSettings.STREAM_CODEC, t -> t.settings,
             SingleStackContainer.STREAM_CODEC_LIST, t -> t.lootPool,
@@ -126,7 +124,10 @@ public class Tournament
         }
 
         public static final Codec<Status> CODEC = StringRepresentable.fromEnum(Status::values);
-        public static final StreamCodec<RegistryFriendlyByteBuf, Status> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Status.class);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Status> STREAM_CODEC = StreamCodec.of(
+                (buf, value) -> buf.writeEnum(value),
+                buf -> buf.readEnum(Status.class)
+        );
         private final String key;
 
         @Override

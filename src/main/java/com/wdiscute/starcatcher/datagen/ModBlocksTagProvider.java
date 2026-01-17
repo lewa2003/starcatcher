@@ -1,27 +1,22 @@
 package com.wdiscute.starcatcher.datagen;
 
-import com.wdiscute.starcatcher.Starcatcher;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-public class ModBlocksTagProvider extends BlockTagsProvider
+public class ModBlocksTagProvider extends FabricTagProvider.BlockTagProvider
 {
-
-    public ModBlocksTagProvider(PackOutput output,
-                                CompletableFuture<HolderLookup.Provider> lookupProvider,
-                                 @Nullable ExistingFileHelper existingFileHelper)
+    public ModBlocksTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture)
     {
-        super(output, lookupProvider, Starcatcher.MOD_ID, existingFileHelper);
+        super(output, registriesFuture);
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider)
+    protected void addTags(HolderLookup.Provider wrapperLookup)
     {
-
+        // Add block tags here
     }
 }

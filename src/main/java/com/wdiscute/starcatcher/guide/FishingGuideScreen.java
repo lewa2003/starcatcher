@@ -46,8 +46,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import java.awt.*;
 import java.util.*;
@@ -418,9 +418,8 @@ public class FishingGuideScreen extends Screen
             {
                 Minecraft.getInstance().setScreen(
                         new NewSettingsScreen(
-                                FishProperties.builder().withFish(ModItems.AURORA).build(),
-                                new ItemStack(ModItems.ROD.get()
-                                )
+                                FishProperties.builder().withFish(U.holderItem(ModItems.AURORA)).build(),
+                                new ItemStack(ModItems.ROD)
                         ));
                 return;
             }
@@ -586,7 +585,7 @@ public class FishingGuideScreen extends Screen
 
                     guiGraphics.renderTooltip(this.font, list, Optional.empty(), mouseX, mouseY);
                 }
-                is = new ItemStack(ModItems.MISSINGNO.get());
+                is = new ItemStack(ModItems.MISSINGNO);
             }
 
             guiGraphics.renderOutline(xrender - 10, y - 2, 20, 20, 0xff000000);
@@ -1028,7 +1027,7 @@ public class FishingGuideScreen extends Screen
         if (caught != 0)
             renderItem(is, xOffset, yOffset, 1);
         else
-            renderItem(new ItemStack(ModItems.MISSINGNO.get()), xOffset, yOffset, 1);
+            renderItem(new ItemStack(ModItems.MISSINGNO), xOffset, yOffset, 1);
 
         //render fish notification icon
         if (fishCaughtCounter != null && fishCaughtCounter.hasGuideNotification())
@@ -1079,21 +1078,21 @@ public class FishingGuideScreen extends Screen
             components.add(Component.literal(""));
 
             //Serene Seasons compat
-            if (ModList.get().isLoaded("sereneseasons") && Config.ENABLE_SEASONS.get())
+            if (FabricLoader.getInstance().isModLoaded("sereneseasons") && Config.ENABLE_SEASONS.get())
                 if (SereneSeasonsCompat.canCatch(fp, level))
                     components.add(Component.translatable("gui.guide.seasons.in_season").withStyle(Style.EMPTY.withColor(0x40752c)));
                 else
                     components.add(Component.translatable("gui.guide.seasons.not_in_season").withStyle(Style.EMPTY.withColor(0xa34536)));
 
             //Ecliptic Seasons compat
-            if (ModList.get().isLoaded("eclipticseasons") && Config.ENABLE_SEASONS.get())
+            if (FabricLoader.getInstance().isModLoaded("eclipticseasons") && Config.ENABLE_SEASONS.get())
                 if (EclipticSeasonsCompat.canCatch(fp, level))
                     components.add(Component.translatable("gui.guide.seasons.in_season").withStyle(Style.EMPTY.withColor(0x40752c)));
                 else
                     components.add(Component.translatable("gui.guide.seasons.not_in_season").withStyle(Style.EMPTY.withColor(0xa34536)));
 
             //TerraFirmaCraft Seasons compat
-            if (ModList.get().isLoaded("tfc") && Config.ENABLE_SEASONS.get())
+            if (FabricLoader.getInstance().isModLoaded("tfc") && Config.ENABLE_SEASONS.get())
                 if (TerraFirmaCraftSeasonsCompat.canCatch(fp, level))
                     components.add(Component.translatable("gui.guide.seasons.in_season").withStyle(Style.EMPTY.withColor(0x40752c)));
                 else
@@ -1158,7 +1157,7 @@ public class FishingGuideScreen extends Screen
 
 
         //render seasons
-        if ((ModList.get().isLoaded("sereneseasons") || ModList.get().isLoaded("eclipticseasons") || ModList.get().isLoaded("tfc")) && Config.ENABLE_SEASONS.get())
+        if ((FabricLoader.getInstance().isModLoaded("sereneseasons") || FabricLoader.getInstance().isModLoaded("eclipticseasons") || FabricLoader.getInstance().isModLoaded("tfc")) && Config.ENABLE_SEASONS.get())
         {
 
             int seasonX = 79;
@@ -1500,7 +1499,7 @@ public class FishingGuideScreen extends Screen
         {
             ItemStack bait = new ItemStack(BuiltInRegistries.ITEM.get(fp.br().correctBait().getFirst()));
 
-            if (bait.is(ModItems.LEGENDARY_BAIT.get()))
+            if (bait.is(ModItems.LEGENDARY_BAIT))
             {
                 guiGraphics.drawString(
                         this.font,
@@ -1768,7 +1767,7 @@ public class FishingGuideScreen extends Screen
     @Override
     public void onClose()
     {
-        PacketDistributor.sendToServer(new FPsSeenPayload(fpsSeen));
+        ClientPlayNetworking.send(new FPsSeenPayload(fpsSeen));
         super.onClose();
     }
 
@@ -1816,7 +1815,7 @@ public class FishingGuideScreen extends Screen
         public Sort previous()
         {
             int lenght = vals.length - 2;
-            if (ModList.get().isLoaded("sereneseasons") || ModList.get().isLoaded("eclipticseasons")) lenght += 2;
+            if (FabricLoader.getInstance().isModLoaded("sereneseasons") || FabricLoader.getInstance().isModLoaded("eclipticseasons")) lenght += 2;
 
             if (this.ordinal() == 0) return vals[lenght - 1];
             return vals[(this.ordinal() - 1) % lenght];
@@ -1825,7 +1824,7 @@ public class FishingGuideScreen extends Screen
         public Sort next()
         {
             int lenght = vals.length - 2;
-            if (ModList.get().isLoaded("sereneseasons") || ModList.get().isLoaded("eclipticseasons")) lenght += 2;
+            if (FabricLoader.getInstance().isModLoaded("sereneseasons") || FabricLoader.getInstance().isModLoaded("eclipticseasons")) lenght += 2;
 
             return vals[(this.ordinal() + 1) % lenght];
         }
@@ -2059,13 +2058,13 @@ public class FishingGuideScreen extends Screen
         BuiltInRegistries.ITEM.getTag(StarcatcherTags.EQUIPMENTS).ifPresent(o -> o.stream().forEach(i -> equipments.add(i.value().getDefaultInstance())));
 
         //index
-        basicsIndexIcon = new ItemStack(ModItems.ROD.get());
+        basicsIndexIcon = new ItemStack(ModItems.ROD);
         upgradeIndexIcon = new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
-        addonsIndexIcon = new ItemStack(ModItems.HOOK.get());
-        cosmeticsIndexIcon = new ItemStack(ModItems.PEARL_SMITHING_TEMPLATE.get());
+        addonsIndexIcon = new ItemStack(ModItems.HOOK);
+        cosmeticsIndexIcon = new ItemStack(ModItems.PEARL_SMITHING_TEMPLATE);
         tournamentIndexIcon = new ItemStack(ModBlocks.STAND.get());
         trophiesIndexIcon = new ItemStack(ModBlocks.TROPHY_GOLD.get());
-        settingsIndexIcon = new ItemStack(ModItems.SETTINGS.get());
+        settingsIndexIcon = new ItemStack(ModItems.SETTINGS);
         indexEntries = new ArrayList<>(List.of(
                 Pair.of(basicsIndexIcon, "gui.guide.index.basics"),
                 Pair.of(upgradeIndexIcon, "gui.guide.index.upgrades"),
@@ -2077,14 +2076,14 @@ public class FishingGuideScreen extends Screen
         ));
 
         //other items
-        sweetspotsIcon = new ItemStack(ModItems.AURORA.get());
-        treasureIcon = new ItemStack(ModItems.WATERLOGGED_SATCHEL.get());
-        equipmentIcon = new ItemStack(ModItems.AZURE_CRYSTAL_ROD.get());
+        sweetspotsIcon = new ItemStack(ModItems.AURORA);
+        treasureIcon = new ItemStack(ModItems.WATERLOGGED_SATCHEL);
+        equipmentIcon = new ItemStack(ModItems.AZURE_CRYSTAL_ROD);
 
-        hookIcon = new ItemStack(ModItems.HOOK.get());
-        baitIcon = new ItemStack(ModItems.CHERRY_BAIT.get());
-        secretsIcon = new ItemStack(ModItems.HOPEFUL_BOTTLE.get());
+        hookIcon = new ItemStack(ModItems.HOOK);
+        baitIcon = new ItemStack(ModItems.CHERRY_BAIT);
+        secretsIcon = new ItemStack(ModItems.HOPEFUL_BOTTLE);
 
-        templateIcon = new ItemStack(ModItems.PEARL_SMITHING_TEMPLATE.get());
+        templateIcon = new ItemStack(ModItems.PEARL_SMITHING_TEMPLATE);
     }
 }

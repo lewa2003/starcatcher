@@ -1,33 +1,26 @@
 package com.wdiscute.starcatcher.registry.custom.sweetspotbehaviour;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-public interface ModSweetSpotsBehaviour
-{
-    DeferredRegister<Supplier<? extends AbstractSweetSpotBehaviour>> REGISTRY =
-            DeferredRegister.create(Starcatcher.SWEET_SPOT_BEHAVIOUR_REGISTRY, Starcatcher.MOD_ID);
+public class ModSweetSpotsBehaviour {
 
-    ResourceLocation NORMAL = registerSweetspot("normal", () -> NormalSweetSpotBehaviour::new);
-    ResourceLocation FROZEN = registerSweetspot("freeze", () -> FreezeSweetSpotBehaviour::new);
-    ResourceLocation TREASURE = registerSweetspot("treasure", () -> TreasureSweetSpotBehaviour::new);
-    ResourceLocation TNT = registerSweetspot("tnt", () -> TntSweetSpotBehaviour::new);
-    ResourceLocation AQUA = registerSweetspot("aqua", () -> AquaSweetSpot::new);
+    public static final ResourceLocation NORMAL = registerSweetspot("normal", () -> NormalSweetSpotBehaviour::new);
+    public static final ResourceLocation FROZEN = registerSweetspot("freeze", () -> FreezeSweetSpotBehaviour::new);
+    public static final ResourceLocation TREASURE = registerSweetspot("treasure", () -> TreasureSweetSpotBehaviour::new);
+    public static final ResourceLocation TNT = registerSweetspot("tnt", () -> TntSweetSpotBehaviour::new);
+    public static final ResourceLocation AQUA = registerSweetspot("aqua", () -> AquaSweetSpot::new);
 
-
-    static ResourceLocation registerSweetspot(String name, Supplier<Supplier<? extends AbstractSweetSpotBehaviour>> supplier)
-    {
-        REGISTRY.register(name, supplier);
-        return Starcatcher.rl(name);
+    private static ResourceLocation registerSweetspot(String name, Supplier<? extends AbstractSweetSpotBehaviour> supplier) {
+        ResourceLocation id = Starcatcher.id(name);
+        Registry.register(Starcatcher.SWEET_SPOT_BEHAVIOUR_REGISTRY, id, supplier);
+        return id;
     }
 
-
-    static void register(IEventBus eventBus)
-    {
-        REGISTRY.register(eventBus);
+    public static void register() {
+        Starcatcher.LOGGER.info("Registering ModSweetSpotsBehaviour for " + Starcatcher.MOD_ID);
     }
 }

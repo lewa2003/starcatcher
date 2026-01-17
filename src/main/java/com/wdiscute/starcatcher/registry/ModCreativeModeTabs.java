@@ -1,86 +1,88 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import net.minecraft.core.registries.Registries;
+import com.wdiscute.starcatcher.registry.blocks.ModBlocks;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.function.Supplier;
+public class ModCreativeModeTabs {
 
-
-public class ModCreativeModeTabs
-{
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Starcatcher.MOD_ID);
-
-    public static void register(IEventBus eventBus)
-    {
-        CREATIVE_MODE_TABS.register(eventBus);
-    }
-
-
-    public static final Supplier<CreativeModeTab> STARCATCHER = CREATIVE_MODE_TABS.register(
-            "starcatcher", () -> CreativeModeTab.builder().icon(() -> new ItemStack(ModItems.ROD.get()))
+    public static final CreativeModeTab STARCATCHER = Registry.register(
+            BuiltInRegistries.CREATIVE_MODE_TAB,
+            Starcatcher.id("starcatcher"),
+            FabricItemGroup.builder()
+                    .icon(() -> new ItemStack(ModItems.ROD))
                     .title(Component.translatable("creativetab.starcatcher.starcatcher"))
-                    .displayItems((itemDisplayParameters, output) ->
-                    {
+                    .displayItems((displayContext, entries) -> {
+                        // Add rod first
+                        entries.accept(ModItems.ROD);
 
-                        output.accept(ModItems.ROD);
+                        // Add all items (except ROD which we already added)
+                        for (Item item : ModItems.ALL_ITEMS) {
+                            if (item != ModItems.ROD) {
+                                entries.accept(item);
+                            }
+                        }
 
-                        //adds items
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.ITEMS_REGISTRY.getEntries())
-                            if(!item.equals(ModItems.ROD))
-                                output.accept(item.get());
+                        // Add blocks
+                        entries.accept(ModBlocks.TROPHY_GOLD);
+                        entries.accept(ModBlocks.TROPHY_SILVER);
+                        entries.accept(ModBlocks.TROPHY_BRONZE);
+                        entries.accept(ModBlocks.STAND);
 
-                        //adds blocks
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.BLOCKITEMS_REGISTRY.getEntries())
-                            output.accept(item.get());
+                        // Add bobbers
+                        for (Item item : ModItems.BOBBERS) {
+                            entries.accept(item);
+                        }
 
-                        //adds bobbers
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.BOBBERS_REGISTRY.getEntries())
-                            output.accept(item.get());
+                        // Add hooks
+                        for (Item item : ModItems.HOOKS) {
+                            entries.accept(item);
+                        }
 
-                        //adds hooks
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.HOOKS_REGISTRY.getEntries())
-                            output.accept(item.get());
+                        // Add baits
+                        for (Item item : ModItems.BAITS) {
+                            entries.accept(item);
+                        }
 
-                        //adds baits
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.BAITS_REGISTRY.getEntries())
-                            output.accept(item.get());
+                        // Add templates
+                        for (Item item : ModItems.TEMPLATES) {
+                            entries.accept(item);
+                        }
 
-                        //adds templates
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.TEMPLATES_REGISTRY.getEntries())
-                            output.accept(item.get());
+                        // Add rods (except default which we already added)
+                        for (Item item : ModItems.RODS) {
+                            if (item != ModItems.ROD) {
+                                entries.accept(item);
+                            }
+                        }
 
-                        //adds rods besides default
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.RODS_REGISTRY.getEntries())
-                            if(!item.equals(ModItems.ROD))
-                                output.accept(item.get());
+                        // Add fish
+                        for (Item item : ModItems.FISH) {
+                            entries.accept(item);
+                        }
 
-                        //adds fish
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.FISH_REGISTRY.getEntries())
-                            output.accept(item.get());
+                        // Add trash
+                        for (Item item : ModItems.TRASH) {
+                            entries.accept(item);
+                        }
 
-                        //adds fish
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.KINDA_BUT_NOT_REALLY_FISH_REGISTRY.getEntries())
-                            output.accept(item.get());
-
-                        //adds trash
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.TRASH_REGISTRY.getEntries())
-                            output.accept(item.get());
-
-
-                        //adds cheater items
-                        for (DeferredHolder<Item, ? extends Item> item : ModItems.DEV_REGISTRY.getEntries())
-                            if (!item.equals(ModItems.SETTINGS) && !item.equals(ModItems.UNKNOWN_FISH) && !item.equals(ModItems.MISSINGNO))
-                                output.accept(item.get());
-
+                        // Add dev items (except special ones)
+                        for (Item item : ModItems.DEV_ITEMS) {
+                            if (item != ModItems.SETTINGS && item != ModItems.UNKNOWN_FISH && item != ModItems.MISSINGNO) {
+                                entries.accept(item);
+                            }
+                        }
                     })
                     .build()
     );
+
+    public static void register() {
+        Starcatcher.LOGGER.info("Registering ModCreativeModeTabs for " + Starcatcher.MOD_ID);
+    }
 }

@@ -2,7 +2,6 @@ package com.wdiscute.starcatcher;
 
 import com.mojang.logging.LogUtils;
 import com.wdiscute.starcatcher.bob.FishingBobEntity;
-import com.wdiscute.starcatcher.datagen.TrustedHolder;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.io.*;
 import com.wdiscute.starcatcher.registry.custom.catchmodifiers.AbstractCatchModifier;
@@ -12,27 +11,24 @@ import com.wdiscute.starcatcher.registry.custom.tackleskin.ModTackleSkins;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.storage.TrophyProperties;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.DeferredItem;
+import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,14 +45,14 @@ public class U
 
         if (ModDataAttachments.get(player, ModDataAttachments.FISHING_BOB).isEmpty()) return;
 
-        Entity levelEntity = level.getEntity(ModDataAttachments.get(player, ModDataAttachments.FISHING_BOB).getUuid());
-        if (levelEntity instanceof FishingBobEntity fbe)
+        Entity worldEntity = level.getEntity(ModDataAttachments.get(player, ModDataAttachments.FISHING_BOB).getUuid());
+        if (worldEntity instanceof FishingBobEntity fbe)
         {
             if (time != -1)
             {
                 FishProperties fp = fbe.fpToFish;
 
-                ModCriterionTriggers.MINIGAME_COMPLETED.get().trigger(player, hits, perfectCatch, completedTreasure, time, fp.catchInfo().fish());
+                ModCriterionTriggers.MINIGAME_COMPLETED_INSTANCE.trigger(player, hits, perfectCatch, completedTreasure, time, fp.catchInfo().fish());
 
                 //trigger modifiers
                 fbe.modifiers.forEach(m -> m.onSuccessfulMinigameCompletion(player, time, completedTreasure, perfectCatch, hits));
@@ -81,11 +77,11 @@ public class U
                 //award exp
                 int exp = fp.rarity().getXp();
 
-                player.giveExperiencePoints(exp);
+                player.addExperience(exp);
 
                 //SPAWN ENTITY if ⏬⏬⏬
                 if (fp.catchInfo().alwaysSpawnEntity() ||
-                        ModList.get().isLoaded("fishingreal") ||
+                        FabricLoader.getInstance().isModLoaded("fishingreal") ||
                         fbe.modifiers.stream().anyMatch(AbstractCatchModifier::forceSpawnEntity))
                 {
 
@@ -124,8 +120,8 @@ public class U
                 {
                     //SPAWN ITEMSTACK
                     ItemStack bait = ModDataComponents.get(fbe.rod, ModDataComponents.BAIT).stack().copy();
-                    boolean isStarcaught = fp.catchInfo().bucketedFish().is(ModItems.STARCAUGHT_BUCKET.getKey()) && bait.is(Items.BUCKET);
-                    boolean isBucketed = !fp.catchInfo().bucketedFish().is(ModItems.MISSINGNO.getKey()) && !isStarcaught && bait.is(Items.BUCKET);
+                    boolean isStarcaught = fp.catchInfo().bucketedFish().is(BuiltInRegistries.ITEM.getKey(ModItems.STARCAUGHT_BUCKET)) && bait.is(Items.BUCKET);
+                    boolean isBucketed = !fp.catchInfo().bucketedFish().is(BuiltInRegistries.ITEM.getKey(ModItems.MISSINGNO)) && !isStarcaught && bait.is(Items.BUCKET);
 
                     ItemStack is;
                     //create itemStack
@@ -197,7 +193,7 @@ public class U
             fbe.kill();
         }
 
-        ModDataAttachments.remove(player, ModDataAttachments.FISHING_BOB.get());
+        ModDataAttachments.remove(player, ModDataAttachments.FISHING_BOB);
     }
 
     public static ItemStack getFishedItemstackFromFP(FishProperties fp)
@@ -229,40 +225,40 @@ public class U
     }
 
     //List<TrophyProperties> -> List<ResourceLocation>
-    public static List<TrophyProperties> getTpsFromRls(Registry<TrophyProperties> registry, List<ResourceLocation> resourceLocations)
+    public static List<TrophyProperties> getTpsFromRls(Registry<TrophyProperties> registry, List<ResourceLocation> identifiers)
     {
         List<TrophyProperties> tps = new ArrayList<>();
 
-        for (ResourceLocation rl : resourceLocations)
+        for (ResourceLocation id : identifiers)
         {
-            TrophyProperties trophyProperties = registry.get(rl);
+            TrophyProperties trophyProperties = registry.get(id);
             if (trophyProperties != null) tps.add(trophyProperties);
         }
         return tps;
     }
 
-    public static List<TrophyProperties> getTpsFromRls(RegistryAccess registryAccess, List<ResourceLocation> rls)
+    public static List<TrophyProperties> getTpsFromRls(RegistryAccess registryAccess, List<ResourceLocation> ids)
     {
-        return getTpsFromRls(registryAccess.registryOrThrow(Starcatcher.TROPHY_REGISTRY), rls);
+        return getTpsFromRls(registryAccess.registryOrThrow(Starcatcher.TROPHY_REGISTRY), ids);
     }
 
-    public static List<TrophyProperties> getTpsFromRls(Level level, List<ResourceLocation> rls)
+    public static List<TrophyProperties> getTpsFromRls(Level level, List<ResourceLocation> ids)
     {
-        return getTpsFromRls(level.registryAccess(), rls);
+        return getTpsFromRls(level.registryAccess(), ids);
     }
 
 
     //List<FishProperties> -> List<ResourceLocation>
     public static List<ResourceLocation> getRlsFromFps(Registry<FishProperties> registry, List<FishProperties> fishProperties)
     {
-        List<ResourceLocation> rls = new ArrayList<>();
+        List<ResourceLocation> ids = new ArrayList<>();
 
         for (FishProperties fp : fishProperties)
         {
-            ResourceLocation resourceLocation = registry.getKey(fp);
-            if (resourceLocation != null) rls.add(resourceLocation);
+            ResourceLocation identifier = registry.getId(fp);
+            if (identifier != null) ids.add(identifier);
         }
-        return rls;
+        return ids;
     }
 
     public static List<ResourceLocation> getRlsFromFps(RegistryAccess registryAccess, List<FishProperties> fps)
@@ -279,14 +275,14 @@ public class U
     //List<TrophyProperties> -> List<ResourceLocation>
     public static List<ResourceLocation> getRlsFromTps(Registry<TrophyProperties> registry, List<TrophyProperties> trophyProperties)
     {
-        List<ResourceLocation> rls = new ArrayList<>();
+        List<ResourceLocation> ids = new ArrayList<>();
 
         for (TrophyProperties tp : trophyProperties)
         {
-            ResourceLocation resourceLocation = registry.getKey(tp);
-            if (resourceLocation != null) rls.add(resourceLocation);
+            ResourceLocation identifier = registry.getId(tp);
+            if (identifier != null) ids.add(identifier);
         }
-        return rls;
+        return ids;
     }
 
     public static List<ResourceLocation> getRlsFromTps(RegistryAccess registryAccess, List<TrophyProperties> tps)
@@ -301,28 +297,28 @@ public class U
 
 
     //ResourceLocation -> TrophyProperties
-    public static TrophyProperties getTpFromRl(Registry<TrophyProperties> registry, ResourceLocation resourceLocation)
+    public static TrophyProperties getTpFromRl(Registry<TrophyProperties> registry, ResourceLocation identifier)
     {
-        TrophyProperties tp = registry.get(resourceLocation);
+        TrophyProperties tp = registry.get(identifier);
         return tp == null ? TrophyProperties.builder().build() : tp;
     }
 
-    public static TrophyProperties getTpFromRl(RegistryAccess registryAccess, ResourceLocation rl)
+    public static TrophyProperties getTpFromRl(RegistryAccess registryAccess, ResourceLocation id)
     {
-        return getTpFromRl(registryAccess.registryOrThrow(Starcatcher.TROPHY_REGISTRY), rl);
+        return getTpFromRl(registryAccess.registryOrThrow(Starcatcher.TROPHY_REGISTRY), id);
     }
 
-    public static TrophyProperties getTpFromRl(Level level, ResourceLocation rl)
+    public static TrophyProperties getTpFromRl(Level level, ResourceLocation id)
     {
-        return getTpFromRl(level.registryAccess(), rl);
+        return getTpFromRl(level.registryAccess(), id);
     }
 
 
     //TrophyProperties -> ResourceLocation
     public static ResourceLocation getRlFromTp(Registry<TrophyProperties> registry, TrophyProperties tp)
     {
-        ResourceLocation rl = registry.getKey(tp);
-        return rl == null ? Starcatcher.rl("missingno_rl") : rl;
+        ResourceLocation id = registry.getId(tp);
+        return id == null ? Starcatcher.id("missingno_rl") : id;
     }
 
     public static ResourceLocation getRlFromTp(RegistryAccess registryAccess, TrophyProperties tp)
@@ -337,62 +333,62 @@ public class U
 
 
     //List<ResourceLocation> -> List<TrophyProperties>
-    public static List<FishProperties> getFpsFromRls(Registry<FishProperties> registry, List<ResourceLocation> resourceLocations)
+    public static List<FishProperties> getFpsFromRls(Registry<FishProperties> registry, List<ResourceLocation> identifiers)
     {
         List<FishProperties> fps = new ArrayList<>();
 
-        for (ResourceLocation rl : resourceLocations)
+        for (ResourceLocation id : identifiers)
         {
-            FishProperties fishProperties = registry.get(rl);
+            FishProperties fishProperties = registry.get(id);
             if (fishProperties != null) fps.add(fishProperties);
         }
         return fps;
     }
 
-    public static List<FishProperties> getFpsFromRls(RegistryAccess registryAccess, List<ResourceLocation> rls)
+    public static List<FishProperties> getFpsFromRls(RegistryAccess registryAccess, List<ResourceLocation> ids)
     {
-        return getFpsFromRls(registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY), rls);
+        return getFpsFromRls(registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY), ids);
     }
 
-    public static List<FishProperties> getFpsFromRls(Level level, List<ResourceLocation> rls)
+    public static List<FishProperties> getFpsFromRls(Level level, List<ResourceLocation> ids)
     {
-        return getFpsFromRls(level.registryAccess(), rls);
+        return getFpsFromRls(level.registryAccess(), ids);
     }
 
 
     //ResourceLocation -> FishProperties
-    public static FishProperties getFpFromRl(Registry<FishProperties> registry, ResourceLocation resourceLocation)
+    public static FishProperties getFpFromRl(Registry<FishProperties> registry, ResourceLocation identifier)
     {
-        FishProperties fp = registry.get(resourceLocation);
+        FishProperties fp = registry.get(identifier);
         return fp == null ? FishProperties.builder().build() : fp;
     }
 
-    public static FishProperties getFpFromRl(RegistryAccess registryAccess, ResourceLocation rl)
+    public static FishProperties getFpFromRl(RegistryAccess registryAccess, ResourceLocation id)
     {
-        return getFpFromRl(registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY), rl);
+        return getFpFromRl(registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY), id);
     }
 
-    public static FishProperties getFpFromRl(Level level, ResourceLocation rl)
+    public static FishProperties getFpFromRl(Level level, ResourceLocation id)
     {
-        return getFpFromRl(level.registryAccess(), rl);
+        return getFpFromRl(level.registryAccess(), id);
     }
 
 
-    //resource location from fish properties
+    //fish properties from ResourceLocation
     public static ResourceLocation getRlFromFp(Registry<FishProperties> registry, FishProperties fp)
     {
-        ResourceLocation rl = registry.getKey(fp);
-        return rl == null ? Starcatcher.rl("missingno_rl") : rl;
+        ResourceLocation id = registry.getId(fp);
+        return id == null ? Starcatcher.id("missingno_rl") : id;
     }
 
-    public static ResourceLocation getRlFromFp(RegistryAccess registryAccess, FishProperties tp)
+    public static ResourceLocation getRlFromFp(RegistryAccess registryAccess, FishProperties fp)
     {
-        return getRlFromFp(registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY), tp);
+        return getRlFromFp(registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY), fp);
     }
 
-    public static ResourceLocation getRlFromFp(Level level, FishProperties tp)
+    public static ResourceLocation getRlFromFp(Level level, FishProperties fp)
     {
-        return getRlFromFp(level.registryAccess(), tp);
+        return getRlFromFp(level.registryAccess(), fp);
     }
 
     public static String calculateRealLifeTimeFromTicks(long ticks)
@@ -452,39 +448,39 @@ public class U
         return !containsAny(list, contains);
     }
 
-    public static ResourceLocation rl(String ns, String path)
+    public static ResourceLocation id(String ns, String path)
     {
         return ResourceLocation.fromNamespaceAndPath(ns, path);
     }
 
     public static Holder<Item> holderItem(String ns, String path)
     {
-        return TrustedHolder.createStandAlone(BuiltInRegistries.ITEM.holderOwner(), ResourceKey.create(Registries.ITEM, rl(ns, path)));
+        return BuiltInRegistries.ITEM.wrapAsHolder(BuiltInRegistries.ITEM.get(id(ns, path)));
     }
 
-    public static Holder<Item> holderItem(DeferredItem<Item> item)
+    public static Holder<Item> holderItem(Supplier<Item> item)
     {
-        return Holder.direct(item.get());
+        return BuiltInRegistries.ITEM.wrapAsHolder(item.get());
     }
 
     public static Holder<Item> holderItem(Item item)
     {
-        return Holder.direct(item);
+        return BuiltInRegistries.ITEM.wrapAsHolder(item);
     }
 
     public static Holder<EntityType<?>> holderEntity(EntityType<?> entityType)
     {
-        return Holder.direct(entityType);
+        return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entityType);
     }
 
     public static Holder<EntityType<?>> holderEntity(String ns, String path)
     {
-        return TrustedHolder.createStandAlone(BuiltInRegistries.ENTITY_TYPE.holderOwner(), ResourceKey.create(Registries.ENTITY_TYPE, rl(ns, path)));
+        return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(BuiltInRegistries.ENTITY_TYPE.get(id(ns, path)));
     }
 
     public static Holder<EntityType<?>> holderEntity(Supplier<EntityType<FishEntity>> entity)
     {
-        return Holder.direct(entity.get());
+        return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entity.get());
     }
 
     public static int intToRed(int packedColor)

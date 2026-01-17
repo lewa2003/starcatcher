@@ -1,49 +1,34 @@
 package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 
-import java.util.concurrent.CompletableFuture;
-
-@EventBusSubscriber(modid = Starcatcher.MOD_ID)
-public class DataGenerators
+public class DataGenerators implements DataGeneratorEntrypoint
 {
-
-    @SubscribeEvent
-    public static void gatherData(GatherDataEvent event)
+    @Override
+    public void onInitializeDataGenerator(FabricDataGenerator generator)
     {
-        DataGenerator gen = event.getGenerator();
+        FabricDataGenerator.Pack pack = generator.createPack();
 
-        //fish properties
-        CompletableFuture<HolderLookup.Provider> registries = event.getLookupProvider();
-        PackOutput output = gen.getPackOutput();
-        gen.addProvider(
-                event.includeServer(),
-                new FishingPropertiesProvider(output, registries)
-        );
+        // Registry providers (fish properties, trophy properties)
+        pack.addProvider(ModRegistryProvider::new);
+        pack.addProvider(FishingPropertiesProvider::new);
 
-        gen.addProvider(event.includeServer(), new ModRegistryProvider(output, registries));
+        // Model providers
+        pack.addProvider(ModItemModelProvider::new);
 
-        //fish models
-        ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
-        gen.addProvider(event.includeServer(), new ModItemModelProvider(output, existingFileHelper));
+        // Tag providers
+        ModBlocksTagProvider blockTags = pack.addProvider(ModBlocksTagProvider::new);
+        pack.addProvider((output, registries) -> new ModItemsTagProvider(output, registries, blockTags));
 
-        //block tags
-        BlockTagsProvider btp = new ModBlocksTagProvider(output, registries, existingFileHelper);
-        gen.addProvider(event.includeServer(), btp);
+        // Advancement provider
+        pack.addProvider(ModAdvancementProvider::new);
+    }
 
-        //fish tags
-        ItemTagsProvider itp = new ModItemsTagProvider(output, registries, btp.contentsGetter(), existingFileHelper);
-        gen.addProvider(event.includeServer(), itp);
-
-        gen.addProvider(event.includeServer(), new ModAdvancementProvider(output, registries, existingFileHelper));
+    @Override
+    public String getEffectiveModId()
+    {
+        return Starcatcher.MOD_ID;
     }
 }

@@ -1,42 +1,38 @@
 package com.wdiscute.starcatcher.datagen;
 
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.AdvancementProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
-public class ModAdvancementProvider extends AdvancementProvider {
-    public ModAdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper existingFileHelper) {
-        super(output, registries, existingFileHelper, List.of(new Generator()));
+public class ModAdvancementProvider extends FabricAdvancementProvider
+{
+    public ModAdvancementProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup)
+    {
+        super(output, registryLookup);
     }
 
-    private static class Generator implements AdvancementGenerator {
-
-        @SuppressWarnings("removal")
-        @Override
-        public void generate(HolderLookup.Provider provider, Consumer<AdvancementHolder> consumer, ExistingFileHelper existingFileHelper) {
-//            consumer.accept(Advancement.Builder
-//                    .advancement()
-//                    .display(
-//                            ModItems.AURORA.get(),
-//                            Component.translatable("advancements.husbandry.starcatcher.fisherman.title"),
-//                            Component.translatable("advancements.husbandry.starcatcher.fisherman.description"),
-//                            null,
-//                            AdvancementType.CHALLENGE,
-//                            true,
-//                            true,
-//                            false
-//                    ).addCriterion("perfect_catch", ModCriterionTriggers.MINIGAME_COMPLETED.get()
-//                            .builder()
-//                            .perfect()
-//                            .build()
-//                    ).parent(ResourceLocation.withDefaultNamespace("husbandry/fishy_business")).build(Starcatcher.rl("husbandry/fisherman"))
-//            );
-        }
+    @Override
+    public void generateAdvancement(HolderLookup.Provider wrapperLookup, Consumer<AdvancementHolder> consumer)
+    {
+        // Advancements can be generated here
+        // Example:
+        // consumer.accept(Advancement.Builder.create()
+        //         .display(
+        //                 ModItems.AURORA,
+        //                 Text.translatable("advancements.husbandry.starcatcher.fisherman.title"),
+        //                 Text.translatable("advancements.husbandry.starcatcher.fisherman.description"),
+        //                 null,
+        //                 AdvancementFrame.CHALLENGE,
+        //                 true,
+        //                 true,
+        //                 false
+        //         )
+        //         .criterion("perfect_catch", ...)
+        //         .parent(ResourceLocation.ofVanilla("husbandry/fishy_business"))
+        //         .build(consumer, Starcatcher.id("husbandry/fisherman").toString()));
     }
 }

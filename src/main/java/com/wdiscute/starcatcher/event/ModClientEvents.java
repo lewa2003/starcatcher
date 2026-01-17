@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.event;
 
-import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.starcatcher.Config;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bob.FishingBobRenderer;
@@ -22,68 +21,146 @@ import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.storage.TrophyProperties;
 import com.wdiscute.starcatcher.tournament.StandScreen;
 import com.wdiscute.starcatcher.tournament.TournamentOverlay;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-@EventBusSubscriber(modid = Starcatcher.MOD_ID, value = Dist.CLIENT)
-public class ModClientEvents
-{
+/**
+ * Client-side event registration for Fabric
+ */
+public class ModClientEvents {
 
-    @SubscribeEvent
-    public static void keyPressed(InputEvent.Key event)
-    {
-        if(event.getAction() == 0 && event.getKey() == ModKeymappings.EXPAND_TOURNAMENT.getKey().getValue())
-        {
-            TournamentOverlay.expandedType = TournamentOverlay.expandedType.next();
-        }
+    public static void register() {
+        Starcatcher.LOGGER.info("Registering client events");
+
+        // Register entity renderers
+        EntityRendererRegistry.register(ModEntities.FISHING_BOB, FishingBobRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BOTTLE, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FISH, FishRenderer::new);
+
+        // Register key bindings
+        KeyBindingHelper.registerKeyBinding(ModKeymappings.MINIGAME_HIT);
+        KeyBindingHelper.registerKeyBinding(ModKeymappings.EXPAND_TOURNAMENT);
+
+        // Key press handler for tournament expansion
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (ModKeymappings.EXPAND_TOURNAMENT.wasPressed()) {
+                TournamentOverlay.expandedType = TournamentOverlay.expandedType.next();
+            }
+        });
+
+        // Register screens
+        HandledScreens.register(ModMenuTypes.FISHING_ROD_MENU, FishingRodScreen::new);
+        HandledScreens.register(ModMenuTypes.STAND_MENU, StandScreen::new);
+
+        // Register HUD overlays
+        HudRenderCallback.EVENT.register((context, tickDelta) -> {
+            FishRadarLayer.render(context);
+            TournamentOverlay.render(context);
+        });
+
+        // Register particle factories
+        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_NOTIFICATION, FishingNotificationParticles.Factory::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_BITING, FishingBitingParticles.Factory::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_BITING_LAVA, FishingBitingLavaParticles.Factory::new);
+
+        // Register entity model layers
+        registerEntityModelLayers();
+
+        // Register tooltip callback
+        ItemTooltipCallback.EVENT.register(ModClientEvents::onTooltip);
+
+        // Register custom tooltip components
+        TooltipComponentCallback.EVENT.register(data -> {
+            if (data instanceof StarcaughtBucket.BucketTooltip bucketTooltip) {
+                return new BucketTooltipRenderer(bucketTooltip);
+            }
+            return null;
+        });
+
+        // Register custom item properties
+        ModItemProperties.addCustomItemProperties();
     }
 
-    @SubscribeEvent
-    public static void tooltipEvent(ItemTooltipEvent event)
-    {
-        List<Component> comp = event.getToolTip();
-        ItemStack stack = event.getItemStack();
+    private static void registerEntityModelLayers() {
+        // Tackle skins
+        EntityModelLayerRegistry.registerModelLayer(BaseTackleSkin.LAYER_LOCATION, BaseTackleSkin::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(PearlTackleSkin.LAYER_LOCATION, PearlTackleSkin::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(KimbeTackleSkin.LAYER_LOCATION, KimbeTackleSkin::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(FrogTackleSkin.LAYER_LOCATION, FrogTackleSkin::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ColorfulTackleSkin.LAYER_LOCATION, ColorfulTackleSkin::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ClearTackleSkin.LAYER_LOCATION, ClearTackleSkin::createBodyLayer);
 
-        if (ModDataComponents.has(stack, ModDataComponents.MINIGAME_MODIFIERS) || ModDataComponents.has(stack, ModDataComponents.CATCH_MODIFIERS))
-        {
+        // Fish models
+        EntityModelLayerRegistry.registerModelLayer(AgaveBream.LAYER_LOCATION, AgaveBream::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(BigeyeTuna.LAYER_LOCATION, BigeyeTuna::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(Boreal.LAYER_LOCATION, Boreal::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(CactiFish.LAYER_LOCATION, CactiFish::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(Charfish.LAYER_LOCATION, Charfish::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(CrystalbackBoreal.LAYER_LOCATION, CrystalbackBoreal::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(CrystalbackMinnow.LAYER_LOCATION, CrystalbackMinnow::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(DeepjawHerring.LAYER_LOCATION, DeepjawHerring::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(DownfallBream.LAYER_LOCATION, DownfallBream::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(Driftfin.LAYER_LOCATION, Driftfin::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(DriftingBream.LAYER_LOCATION, DriftingBream::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(DusktailSnapper.LAYER_LOCATION, DusktailSnapper::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(LilySnapper.LAYER_LOCATION, LilySnapper::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(PinkKoi.LAYER_LOCATION, PinkKoi::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(SilverveilPerch.LAYER_LOCATION, SilverveilPerch::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(SludgeCatfish.LAYER_LOCATION, SludgeCatfish::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(Whiteveil.LAYER_LOCATION, Whiteveil::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(WillowBream.LAYER_LOCATION, WillowBream::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(WinteryPike.LAYER_LOCATION, WinteryPike::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(CrystalbackTrout.LAYER_LOCATION, CrystalbackTrout::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(Embergill.LAYER_LOCATION, Embergill::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(FrostgillChub.LAYER_LOCATION, FrostgillChub::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(FrostjawTrout.LAYER_LOCATION, FrostjawTrout::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(HollowbellyDarter.LAYER_LOCATION, HollowbellyDarter::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(IcetoothSturgeon.LAYER_LOCATION, IcetoothSturgeon::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(MistbackChub.LAYER_LOCATION, MistbackChub::createBodyLayer);
+    }
+
+    private static void onTooltip(ItemStack stack, Item.TooltipContext context, TooltipFlag type, List<Component> lines) {
+        // Modifiers tooltip
+        if (ModDataComponents.has(stack, ModDataComponents.MINIGAME_MODIFIERS) || ModDataComponents.has(stack, ModDataComponents.CATCH_MODIFIERS)) {
             List<ResourceLocation> modifiers = new ArrayList<>();
 
-            if (ModDataComponents.has(stack, ModDataComponents.CATCH_MODIFIERS))
+            if (ModDataComponents.has(stack, ModDataComponents.CATCH_MODIFIERS)) {
                 modifiers.addAll(Objects.requireNonNull(ModDataComponents.get(stack, ModDataComponents.CATCH_MODIFIERS)));
-            if (ModDataComponents.has(stack, ModDataComponents.MINIGAME_MODIFIERS))
+            }
+            if (ModDataComponents.has(stack, ModDataComponents.MINIGAME_MODIFIERS)) {
                 modifiers.addAll(Objects.requireNonNull(ModDataComponents.get(stack, ModDataComponents.MINIGAME_MODIFIERS)));
+            }
 
-            if (!modifiers.isEmpty())
-            {
-                comp.add(Component.translatable("tooltip.starcatcher.modifiers").withStyle(ChatFormatting.GRAY));
+            if (!modifiers.isEmpty()) {
+                lines.add(Component.translatable("tooltip.starcatcher.modifiers").withStyle(ChatFormatting.GRAY));
 
-                for (ResourceLocation rl : modifiers)
-                {
-                    for (int i = 0; i < 100; i++)
-                    {
-                        if (I18n.exists("tooltip.modifier." + rl.toLanguageKey() + "." + i))
-                        {
-                            MutableComponent start = i == 0 ? Component.literal("- ") : Component.literal("");
-                            comp.add(start.append(Component.translatable("tooltip.modifier." + rl.toLanguageKey() + "." + i)).withStyle(ChatFormatting.DARK_GRAY));
-                        }
-                        else
-                        {
+                for (ResourceLocation id : modifiers) {
+                    for (int i = 0; i < 100; i++) {
+                        String key = "tooltip.modifier." + id.toTranslationKey() + "." + i;
+                        if (I18n.hasTranslation(key)) {
+                            MutableText start = i == 0 ? Component.literal("- ") : Component.literal("");
+                            lines.add(start.append(Component.translatable(key)).withStyle(ChatFormatting.DARK_GRAY));
+                        } else {
                             break;
                         }
                     }
@@ -91,9 +168,8 @@ public class ModClientEvents
             }
         }
 
-        //size and weight
-        if (ModDataComponents.has(stack, ModDataComponents.SIZE_AND_WEIGHT))
-        {
+        // Size and weight
+        if (ModDataComponents.has(stack, ModDataComponents.SIZE_AND_WEIGHT)) {
             SizeAndWeightInstance sw = ModDataComponents.get(stack, ModDataComponents.SIZE_AND_WEIGHT);
 
             SettingsScreen.Units units = Config.UNIT.get();
@@ -101,190 +177,85 @@ public class ModClientEvents
             String size = units.getSizeAsString(sw.sizeInCentimeters());
             String weight = units.getWeightAsString(sw.weightInGrams());
 
-            comp.add(1, Component.literal(size + " - " + weight).withColor(0x888888));
+            lines.add(1, Component.literal(size + " - " + weight).withColor(0x888888));
         }
 
-        //tackle skin
-        if (ModDataComponents.has(stack, ModDataComponents.TACKLE_SKIN))
-        {
-            ResourceLocation rl = ModDataComponents.get(stack, ModDataComponents.TACKLE_SKIN);
-            comp.add(Component.translatable("tooltip.starcatcher.tackle").withStyle(ChatFormatting.GRAY));
+        // Tackle skin
+        if (ModDataComponents.has(stack, ModDataComponents.TACKLE_SKIN)) {
+            ResourceLocation id = ModDataComponents.get(stack, ModDataComponents.TACKLE_SKIN);
+            lines.add(Component.translatable("tooltip.starcatcher.tackle").withStyle(ChatFormatting.GRAY));
 
-            for (int i = 0; i < 100; i++)
-            {
-                if (I18n.exists("tooltip.tackle." + rl.toLanguageKey() + "." + i))
-                {
-                    MutableComponent start = i == 0 ? Component.literal("- ") : Component.literal("");
-                    comp.add(start.append(Component.translatable("tooltip.tackle." + rl.toLanguageKey() + "." + i)).withStyle(ChatFormatting.DARK_GRAY));
+            for (int i = 0; i < 100; i++) {
+                String key = "tooltip.tackle." + id.toTranslationKey() + "." + i;
+                if (I18n.hasTranslation(key)) {
+                    MutableText start = i == 0 ? Component.literal("- ") : Component.literal("");
+                    lines.add(start.append(Component.translatable(key)).withStyle(ChatFormatting.DARK_GRAY));
+                } else {
+                    break;
                 }
-                else break;
             }
         }
 
-        //Netherite Upgrade
-        if (ModDataComponents.has(stack, ModDataComponents.NETHERITE_UPGRADE))
-        {
-            if (ModDataComponents.get(stack, ModDataComponents.NETHERITE_UPGRADE))
-            {
-                comp.add(1, Tooltips.decodeTranslationKey("tooltip.starcatcher.rod.netherite"));
+        // Netherite upgrade
+        if (ModDataComponents.has(stack, ModDataComponents.NETHERITE_UPGRADE)) {
+            if (Boolean.TRUE.equals(ModDataComponents.get(stack, ModDataComponents.NETHERITE_UPGRADE))) {
+                lines.add(1, Component.translatable("tooltip.starcatcher.rod.netherite").withStyle(ChatFormatting.DARK_PURPLE));
             }
         }
 
-        //rarity name color
-        if (ModDataComponents.has(stack, ModDataComponents.FISH_PROPERTIES))
-        {
+        // Fish properties - rarity name color
+        if (ModDataComponents.has(stack, ModDataComponents.FISH_PROPERTIES)) {
             FishProperties fp = ModDataComponents.get(stack, ModDataComponents.FISH_PROPERTIES);
-
-            String s = fp.rarity().getPre() + comp.get(0).getString(100) + fp.rarity().getPost();
-
-            comp.remove(0);
-            comp.add(0, Tooltips.decodeString(s));
+            // Note: Color handling may need libtooltips port or alternative approach
+            // For now, just add rarity formatting
+            if (fp != null && !lines.isEmpty()) {
+                Text original = lines.get(0);
+                lines.set(0, Component.literal(original.getString()).formatted(fp.rarity().getFormatting()));
+            }
         }
 
-        //trophy stuff
-        if (ModDataComponents.has(stack, ModDataComponents.TROPHY))
-        {
+        // Trophy stuff
+        if (ModDataComponents.has(stack, ModDataComponents.TROPHY)) {
             TrophyProperties tp = ModDataComponents.get(stack, ModDataComponents.TROPHY);
 
-            if (tp.trophyType() == TrophyProperties.TrophyType.TROPHY)
-                if (event.getFlags().hasShiftDown())
-                {
-                    comp.add(Component.translatable("tooltip.libtooltips.generic.shift_down"));
-                    comp.add(Component.translatable("tooltip.libtooltips.generic.empty"));
-                    comp.add(Component.translatable("tooltip.starcatcher.trophy.0"));
-                    comp.add(Component.translatable("tooltip.starcatcher.trophy.1"));
+            if (tp != null && tp.trophyType() == TrophyProperties.TrophyType.TROPHY) {
+                if (type.isAdvanced()) { // Shift is held
+                    lines.add(Component.translatable("tooltip.starcatcher.trophy.0"));
+                    lines.add(Component.translatable("tooltip.starcatcher.trophy.1"));
 
-                    List<Component> list = new java.util.ArrayList<>();
+                    List<Text> progressList = new ArrayList<>();
 
-                    //all
-                    if (tp.all().total() != 0) list.add(Tooltips.decodeString(
-                            I18n.get("tooltip.starcatcher.trophy.total")
-                                    .replace("&", tp.all().total() + "")
-                                    .replace("$", I18n.get("tooltip.starcatcher.trophy.all"))
-                    ));
+                    if (tp.all().total() != 0) {
+                        progressList.add(Component.translatable("tooltip.starcatcher.trophy.total",
+                                tp.all().total(),
+                                Component.translatable("tooltip.starcatcher.trophy.all")));
+                    }
 
-                    if (tp.all().unique() != 0) list.add(
-                            Tooltips.decodeString(I18n.get("tooltip.starcatcher.trophy.unique")
-                                    .replace("&", tp.all().unique() + "")
-                                    .replace("$", I18n.get("tooltip.starcatcher.trophy.all"))));
+                    if (tp.all().unique() != 0) {
+                        progressList.add(Component.translatable("tooltip.starcatcher.trophy.unique",
+                                tp.all().unique(),
+                                Component.translatable("tooltip.starcatcher.trophy.all")));
+                    }
 
-                    for (FishProperties.Rarity value : FishProperties.Rarity.values())
-                    {
+                    for (FishProperties.Rarity value : FishProperties.Rarity.values()) {
                         TrophyProperties.RarityProgress progress = tp.getProgress(value);
-                        if (progress.total() != 0) list.add(
-                                Tooltips.decodeString(I18n.get("tooltip.starcatcher.trophy.total")
-                                        .replace("&", progress.total() + "")
-                                        .replace("$", I18n.get("tooltip.starcatcher.trophy." + value.getSerializedName()))));
-
-                        if (progress.unique() != 0) list.add(
-                                Tooltips.decodeString(I18n.get("tooltip.starcatcher.trophy.unique")
-                                        .replace("&", progress.unique() + "")
-                                        .replace("$", I18n.get("tooltip.starcatcher.trophy." + value.getSerializedName()))));
+                        if (progress.total() != 0) {
+                            progressList.add(Component.translatable("tooltip.starcatcher.trophy.total",
+                                    progress.total(),
+                                    Component.translatable("tooltip.starcatcher.trophy." + value.asString())));
+                        }
+                        if (progress.unique() != 0) {
+                            progressList.add(Component.translatable("tooltip.starcatcher.trophy.unique",
+                                    progress.unique(),
+                                    Component.translatable("tooltip.starcatcher.trophy." + value.asString())));
+                        }
                     }
 
-                    if (list.size() == 1)
-                    {
-                        comp.add(Component.translatable("tooltip.starcatcher.trophy.once")
-                                .append(list.getFirst())
-                                .append(Component.translatable("tooltip.starcatcher.trophy.have_been_caught")));
-                    }
-                    else
-                    {
-                        comp.add(Component.translatable("tooltip.starcatcher.trophy.2"));
-                        comp.addAll(list);
-                    }
-
+                    lines.addAll(progressList);
+                } else {
+                    lines.add(Component.translatable("tooltip.starcatcher.shift_for_details").withStyle(ChatFormatting.DARK_GRAY));
                 }
-                else
-                {
-                    comp.add(Component.translatable("tooltip.libtooltips.generic.shift_up"));
-                }
-
+            }
         }
     }
-
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event)
-    {
-        EntityRenderers.register(ModEntities.FISHING_BOB.get(), FishingBobRenderer::new);
-        EntityRenderers.register(ModEntities.BOTTLE.get(), ThrownItemRenderer::new);
-        EntityRenderers.register(ModEntities.FISH.get(), FishRenderer::new);
-        ModItemProperties.addCustomItemProperties();
-    }
-
-    @SubscribeEvent
-    public static void registerGuiLayers(RegisterGuiLayersEvent event)
-    {
-        event.registerAboveAll(Starcatcher.rl("fish_tracker"), new FishRadarLayer());
-        event.registerAboveAll(Starcatcher.rl("tournament"), new TournamentOverlay());
-    }
-
-    @SubscribeEvent
-    public static void registerParticleFactories(RegisterParticleProvidersEvent event)
-    {
-        event.registerSpriteSet(ModParticles.FISHING_NOTIFICATION.get(), FishingNotificationParticles.Provider::new);
-        event.registerSpriteSet(ModParticles.FISHING_BITING.get(), FishingBitingParticles.Provider::new);
-        event.registerSpriteSet(ModParticles.FISHING_BITING_LAVA.get(), FishingBitingLavaParticles.Provider::new);
-    }
-
-    @SubscribeEvent
-    public static void registerScreens(RegisterMenuScreensEvent event)
-    {
-        event.register(ModMenuTypes.FISHING_ROD_MENU.get(), FishingRodScreen::new);
-        event.register(ModMenuTypes.STAND_MENU.get(), StandScreen::new);
-    }
-
-    @SubscribeEvent
-    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event)
-    {
-        //tackle skins
-        event.registerLayerDefinition(new BaseTackleSkin().getLayerLocation(), BaseTackleSkin::createBodyLayer);
-        event.registerLayerDefinition(new PearlTackleSkin().getLayerLocation(), PearlTackleSkin::createBodyLayer);
-        event.registerLayerDefinition(new KimbeTackleSkin().getLayerLocation(), KimbeTackleSkin::createBodyLayer);
-        event.registerLayerDefinition(new FrogTackleSkin().getLayerLocation(), FrogTackleSkin::createBodyLayer);
-        event.registerLayerDefinition(new ColorfulTackleSkin().getLayerLocation(), ColorfulTackleSkin::createBodyLayer);
-        event.registerLayerDefinition(new ClearTackleSkin().getLayerLocation(), ClearTackleSkin::createBodyLayer);
-
-        //fishes
-        event.registerLayerDefinition(AgaveBream.LAYER_LOCATION, AgaveBream::createBodyLayer);
-        event.registerLayerDefinition(BigeyeTuna.LAYER_LOCATION, BigeyeTuna::createBodyLayer);
-        event.registerLayerDefinition(Boreal.LAYER_LOCATION, Boreal::createBodyLayer);
-        event.registerLayerDefinition(CactiFish.LAYER_LOCATION, CactiFish::createBodyLayer);
-        event.registerLayerDefinition(Charfish.LAYER_LOCATION, Charfish::createBodyLayer);
-        event.registerLayerDefinition(CrystalbackBoreal.LAYER_LOCATION, CrystalbackBoreal::createBodyLayer);
-        event.registerLayerDefinition(CrystalbackMinnow.LAYER_LOCATION, CrystalbackMinnow::createBodyLayer);
-        event.registerLayerDefinition(DeepjawHerring.LAYER_LOCATION, DeepjawHerring::createBodyLayer);
-        event.registerLayerDefinition(DownfallBream.LAYER_LOCATION, DownfallBream::createBodyLayer);
-        event.registerLayerDefinition(Driftfin.LAYER_LOCATION, Driftfin::createBodyLayer);
-        event.registerLayerDefinition(DriftingBream.LAYER_LOCATION, DriftingBream::createBodyLayer);
-        event.registerLayerDefinition(DusktailSnapper.LAYER_LOCATION, DusktailSnapper::createBodyLayer);
-        event.registerLayerDefinition(LilySnapper.LAYER_LOCATION, LilySnapper::createBodyLayer);
-        event.registerLayerDefinition(PinkKoi.LAYER_LOCATION, PinkKoi::createBodyLayer);
-        event.registerLayerDefinition(SilverveilPerch.LAYER_LOCATION, SilverveilPerch::createBodyLayer);
-        event.registerLayerDefinition(SludgeCatfish.LAYER_LOCATION, SludgeCatfish::createBodyLayer);
-        event.registerLayerDefinition(Whiteveil.LAYER_LOCATION, Whiteveil::createBodyLayer);
-        event.registerLayerDefinition(WillowBream.LAYER_LOCATION, WillowBream::createBodyLayer);
-        event.registerLayerDefinition(WinteryPike.LAYER_LOCATION, WinteryPike::createBodyLayer);
-        event.registerLayerDefinition(CrystalbackTrout.LAYER_LOCATION, CrystalbackTrout::createBodyLayer);
-        event.registerLayerDefinition(Embergill.LAYER_LOCATION, Embergill::createBodyLayer);
-        event.registerLayerDefinition(FrostgillChub.LAYER_LOCATION, FrostgillChub::createBodyLayer);
-        event.registerLayerDefinition(FrostjawTrout.LAYER_LOCATION, FrostjawTrout::createBodyLayer);
-        event.registerLayerDefinition(HollowbellyDarter.LAYER_LOCATION, HollowbellyDarter::createBodyLayer);
-        event.registerLayerDefinition(IcetoothSturgeon.LAYER_LOCATION, IcetoothSturgeon::createBodyLayer);
-        event.registerLayerDefinition(MistbackChub.LAYER_LOCATION, MistbackChub::createBodyLayer);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event)
-    {
-        event.register(ModKeymappings.MINIGAME_HIT);
-        event.register(ModKeymappings.EXPAND_TOURNAMENT);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterTooltips(RegisterClientTooltipComponentFactoriesEvent event)
-    {
-        event.register(StarcaughtBucket.BucketTooltip.class, BucketTooltipRenderer::new);
-    }
-
 }

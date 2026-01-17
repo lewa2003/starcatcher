@@ -2,61 +2,75 @@ package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.ModItems;
-import net.minecraft.data.PackOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
+import net.minecraft.data.models.BlockModelGenerators;
+import net.minecraft.data.models.ItemModelGenerators;
+import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredItem;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 
-public class ModItemModelProvider extends ItemModelProvider {
-    public ModItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-        super(output, Starcatcher.MOD_ID, existingFileHelper);
+public class ModItemModelProvider extends FabricModelProvider
+{
+    public ModItemModelProvider(FabricDataOutput output)
+    {
+        super(output);
     }
 
     @Override
-    protected void registerModels() {
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.ITEMS_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
-
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.HOOKS_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
-
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.BAITS_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
-
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.BOBBERS_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
-
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.TEMPLATES_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
-
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.DEV_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
-
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.FISH_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
-
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.KINDA_BUT_NOT_REALLY_FISH_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
-
-        for (DeferredHolder<Item, ? extends Item> item : ModItems.TRASH_REGISTRY.getEntries()) {
-            simpleItem((DeferredItem<? extends Item>) item);
-        }
+    public void generateBlockStateModels(BlockModelGenerators blockStateModelGenerator)
+    {
+        // Block models generated here if needed
     }
 
-    private ItemModelBuilder simpleItem(DeferredItem<? extends Item> item) {
-        return withExistingParent(item.getId().getPath(),
-                mcLoc("item/generated")).texture("layer0",
-                modLoc("item/" + item.getId().getPath()));
+    @Override
+    public void generateItemModels(ItemModelGenerators itemModelGenerator)
+    {
+        // Generate simple item models for all registered items
+        for (Item item : ModItems.getGeneralItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
+
+        for (Item item : ModItems.getHookItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
+
+        for (Item item : ModItems.getBaitItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
+
+        for (Item item : ModItems.getBobberItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
+
+        for (Item item : ModItems.getTemplateItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
+
+        for (Item item : ModItems.getDevItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
+
+        for (Item item : ModItems.getFishItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
+
+        for (Item item : ModItems.getKindaFishItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
+
+        for (Item item : ModItems.getTrashItems())
+        {
+            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+        }
     }
 }

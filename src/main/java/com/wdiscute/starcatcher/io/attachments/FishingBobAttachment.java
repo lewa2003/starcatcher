@@ -2,14 +2,16 @@ package com.wdiscute.starcatcher.io.attachments;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.wdiscute.starcatcher.io.ModDataAttachments;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.neoforge.attachment.AttachmentHolder;
+import net.minecraft.network.codec.ByteBufCodecs;
 
 import java.util.UUID;
 
+/**
+ * Data holder for fishing bob attachment.
+ * Used as a data transfer object between the component system and the rest of the mod.
+ */
 public class FishingBobAttachment
 {
     private String uuid;
@@ -32,18 +34,20 @@ public class FishingBobAttachment
 
     public boolean isEmpty()
     {
-        return uuid.isEmpty();
+        return uuid == null || uuid.isEmpty();
     }
 
-    public void setUuid(AttachmentHolder holder, UUID uuid) {
-        this.uuid = uuid.toString();
-        holder.syncData(ModDataAttachments.FISHING_BOB);
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid != null ? uuid.toString() : "";
+    }
+
+    public String getUuidString() {
+        return uuid;
     }
 
     public UUID getUuid()
     {
-        if(uuid.isEmpty()) return UUID.randomUUID();
+        if (uuid == null || uuid.isEmpty()) return UUID.randomUUID();
         return UUID.fromString(uuid);
     }
-
 }

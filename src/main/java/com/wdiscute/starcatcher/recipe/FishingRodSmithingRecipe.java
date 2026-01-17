@@ -6,13 +6,17 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.io.ModDataComponents;
 import com.wdiscute.starcatcher.registry.ModRecipes;
 import com.wdiscute.starcatcher.registry.custom.tackleskin.AbstractTackleSkin;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 import java.util.Arrays;
@@ -27,6 +31,7 @@ public record FishingRodSmithingRecipe(
         implements SmithingRecipe
 {
 
+    @Override
     public boolean matches(SmithingRecipeInput input, Level level)
     {
         //netherite upgrade
@@ -38,9 +43,9 @@ public record FishingRodSmithingRecipe(
         //bobber skins - only allow if ingredient slot is empty
         if (ModDataComponents.has(input.template(), ModDataComponents.TACKLE_SKIN) && input.addition().isEmpty())
         {
-            ResourceLocation rl = ModDataComponents.get(input.template(), ModDataComponents.TACKLE_SKIN);
+            ResourceLocation id = ModDataComponents.get(input.template(), ModDataComponents.TACKLE_SKIN);
 
-            Optional<Supplier<AbstractTackleSkin>> optional = level.registryAccess().registryOrThrow(Starcatcher.TACKLE_SKIN).getOptional(rl);
+            Optional<Supplier<AbstractTackleSkin>> optional = level.registryAccess().registryOrThrow(Starcatcher.TACKLE_SKIN).getOptional(id);
 
             return optional.isPresent();
         }
@@ -48,6 +53,7 @@ public record FishingRodSmithingRecipe(
         return false;
     }
 
+    @Override
     public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries)
     {
         ItemStack newRod = input.base().copy();
@@ -100,13 +106,13 @@ public record FishingRodSmithingRecipe(
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<? extends SmithingRecipe> getSerializer()
     {
         return ModRecipes.FISHING_ROD_SMITHING.get();
     }
 
     @Override
-    public RecipeType<?> getType()
+    public RecipeType<SmithingRecipe> getType()
     {
         return RecipeType.SMITHING;
     }
@@ -114,7 +120,7 @@ public record FishingRodSmithingRecipe(
     @Override
     public boolean isIncomplete()
     {
-        return Stream.of(this.template, this.rod).anyMatch(Ingredient::hasNoItems);
+        return Stream.of(this.template, this.rod).anyMatch(Ingredient::isEmpty);
     }
 
     public static class Serializer implements RecipeSerializer<FishingRodSmithingRecipe>

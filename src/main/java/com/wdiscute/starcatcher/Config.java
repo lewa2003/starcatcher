@@ -1,65 +1,151 @@
 package com.wdiscute.starcatcher;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.guide.SettingsScreen;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.fabricmc.loader.api.FabricLoader;
 
-public class Config
-{
-    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.function.Supplier;
 
-    public static final ModConfigSpec.DoubleValue MINIGAME_RENDER_SCALE = BUILDER
-            .comment("//ALL THESE SETTINGS CAN ALSO BE ACCESSED")
-            .comment("//THROUGH THE IN-GAME SETTING TAB INSIDE")
-            .comment("//THE STARCATCHER'S GUIDE")
-            .defineInRange("minigame_scale", 1.5, 0.1, 6);
+/**
+ * Configuration for Starcatcher using simple JSON files
+ * Replaces NeoForge ModConfigSpec with a simpler approach
+ */
+public class Config {
 
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path CONFIG_DIR = FabricLoader.getInstance().getConfigDir();
 
-    public static final ModConfigSpec.DoubleValue HIT_DELAY = BUILDER
-            .defineInRange("hit_delay", 0.0d, -20, 20);
+    // Client config
+    private static ClientConfig clientConfig = new ClientConfig();
+    // Server config
+    private static ServerConfig serverConfig = new ServerConfig();
 
-    public static final ModConfigSpec.EnumValue<SettingsScreen.Units> UNIT = BUILDER
-            .defineEnum("units", SettingsScreen.Units.METRIC);
+    // Client config values (wrapped as suppliers for compatibility)
+    public static final ConfigValue<Double> MINIGAME_RENDER_SCALE = new ConfigValue<>(() -> clientConfig.minigameScale, v -> clientConfig.minigameScale = v);
+    public static final ConfigValue<Double> HIT_DELAY = new ConfigValue<>(() -> clientConfig.hitDelay, v -> clientConfig.hitDelay = v);
+    public static final ConfigValue<SettingsScreen.Units> UNIT = new ConfigValue<>(() -> clientConfig.units, v -> clientConfig.units = v);
+    public static final ConfigValue<FishingGuideScreen.Sort> SORT = new ConfigValue<>(() -> clientConfig.sort, v -> clientConfig.sort = v);
+    public static final ConfigValue<Boolean> VANILLA_PARTIAL_TICK = new ConfigValue<>(() -> clientConfig.vanillaPartialTicks, v -> clientConfig.vanillaPartialTicks = v);
 
-    public static final ModConfigSpec.EnumValue<FishingGuideScreen.Sort> SORT = BUILDER
-            .defineEnum("sort", FishingGuideScreen.Sort.ALPHABETICAL_DOWN);
+    // Server config values
+    public static final ConfigValue<Boolean> GIVE_GUIDE = new ConfigValue<>(() -> serverConfig.giveGuide, v -> serverConfig.giveGuide = v);
+    public static final ConfigValue<Boolean> SHOW_EXCLAMATION_MARK_PARTICLE = new ConfigValue<>(() -> serverConfig.showExclamationMarkParticle, v -> serverConfig.showExclamationMarkParticle = v);
+    public static final ConfigValue<Boolean> ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS = new ConfigValue<>(() -> serverConfig.enableWorms, v -> serverConfig.enableWorms = v);
+    public static final ConfigValue<Boolean> ENABLE_MINIGAME = new ConfigValue<>(() -> serverConfig.enableMinigame, v -> serverConfig.enableMinigame = v);
+    public static final ConfigValue<Boolean> ENABLE_FTB_TEAM_SHARING = new ConfigValue<>(() -> serverConfig.enableFtbTeamSharing, v -> serverConfig.enableFtbTeamSharing = v);
+    public static final ConfigValue<Boolean> ENABLE_SEASONS = new ConfigValue<>(() -> serverConfig.enableSeasons, v -> serverConfig.enableSeasons = v);
 
-    public static final ModConfigSpec.BooleanValue VANILLA_PARTIAL_TICK = BUILDER
-            .comment("Whether to use the vanilla partial ticks for minigame smoothing or a custom implementation from 1.20")
-            .comment("Vanilla should look better for most people")
-            .define("vanilla_partial_ticks", true);
+    public static void register() {
+        loadClientConfig();
+        loadServerConfig();
+        Starcatcher.LOGGER.info("Loaded Starcatcher configuration");
+    }
 
+    private static void loadClientConfig() {
+        Path configPath = CONFIG_DIR.resolve("starcatcher-client.json");
+        if (Files.exists(configPath)) {
+            try {
+                String json = Files.readString(configPath);
+                clientConfig = GSON.fromJson(json, ClientConfig.class);
+                if (clientConfig == null) {
+                    clientConfig = new ClientConfig();
+                }
+            } catch (IOException e) {
+                Starcatcher.LOGGER.error("Failed to load client config", e);
+                clientConfig = new ClientConfig();
+            }
+        }
+        saveClientConfig();
+    }
 
-    static final ModConfigSpec SPEC = BUILDER.build();
+    private static void loadServerConfig() {
+        Path configPath = CONFIG_DIR.resolve("starcatcher-server.json");
+        if (Files.exists(configPath)) {
+            try {
+                String json = Files.readString(configPath);
+                serverConfig = GSON.fromJson(json, ServerConfig.class);
+                if (serverConfig == null) {
+                    serverConfig = new ServerConfig();
+                }
+            } catch (IOException e) {
+                Starcatcher.LOGGER.error("Failed to load server config", e);
+                serverConfig = new ServerConfig();
+            }
+        }
+        saveServerConfig();
+    }
 
+    public static void saveClientConfig() {
+        Path configPath = CONFIG_DIR.resolve("starcatcher-client.json");
+        try {
+            Files.writeString(configPath, GSON.toJson(clientConfig));
+        } catch (IOException e) {
+            Starcatcher.LOGGER.error("Failed to save client config", e);
+        }
+    }
 
-    private static final ModConfigSpec.Builder BUILDER_SERVER = new ModConfigSpec.Builder();
+    public static void saveServerConfig() {
+        Path configPath = CONFIG_DIR.resolve("starcatcher-server.json");
+        try {
+            Files.writeString(configPath, GSON.toJson(serverConfig));
+        } catch (IOException e) {
+            Starcatcher.LOGGER.error("Failed to save server config", e);
+        }
+    }
 
-    public static final ModConfigSpec.BooleanValue GIVE_GUIDE = BUILDER_SERVER
-            .comment("Award guide when joining the world/server once per player")
-            .define("give_guide", true);
+    // Client config data class
+    private static class ClientConfig {
+        double minigameScale = 1.5;
+        double hitDelay = 0.0;
+        SettingsScreen.Units units = SettingsScreen.Units.METRIC;
+        FishingGuideScreen.Sort sort = FishingGuideScreen.Sort.ALPHABETICAL_DOWN;
+        boolean vanillaPartialTicks = true;
+    }
 
-    public static final ModConfigSpec.BooleanValue SHOW_EXCLAMATION_MARK_PARTICLE = BUILDER_SERVER
-            .define("show_exclamation_mark_particle", false);
+    // Server config data class
+    private static class ServerConfig {
+        boolean giveGuide = true;
+        boolean showExclamationMarkParticle = false;
+        boolean enableWorms = true;
+        boolean enableMinigame = true;
+        boolean enableFtbTeamSharing = false;
+        boolean enableSeasons = true;
+    }
 
-    public static final ModConfigSpec.BooleanValue ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS = BUILDER_SERVER
-            .comment("Enables/disables the ability to bonemeal farmland for worms.")
-            .define("enable_worms", true);
+    /**
+     * Wrapper class to provide get() method for config values
+     * Compatible with NeoForge-style ConfigValue.get() calls
+     */
+    public static class ConfigValue<T> implements Supplier<T> {
+        private final Supplier<T> getter;
+        private final java.util.function.Consumer<T> setter;
 
-    public static final ModConfigSpec.BooleanValue ENABLE_MINIGAME = BUILDER_SERVER
-            .define("enable_minigame", true);
+        public ConfigValue(Supplier<T> getter, java.util.function.Consumer<T> setter) {
+            this.getter = getter;
+            this.setter = setter;
+        }
 
-    public static final ModConfigSpec.BooleanValue ENABLE_FTB_TEAM_SHARING = BUILDER_SERVER
-            .comment("Enables/disables fishes caught being unlocked for all online team members.")
-            .comment("Offline players won't be awarded the entry.")
-            .define("enable_seasons", false);
+        @Override
+        public T get() {
+            return getter.get();
+        }
 
-    public static final ModConfigSpec.BooleanValue ENABLE_SEASONS = BUILDER_SERVER
-            .comment("Enables/disables fishes being restricted by seasons.")
-            .comment("Useful if you want to play with a seasons mod but don't like the built-in restrictions.")
-            .define("enable_seasons", true);
+        public void set(T value) {
+            setter.accept(value);
+        }
 
-    static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
-
-
+        // For compatibility with getAsBoolean() calls
+        public boolean getAsBoolean() {
+            T value = get();
+            if (value instanceof Boolean) {
+                return (Boolean) value;
+            }
+            throw new UnsupportedOperationException("Config value is not a boolean");
+        }
+    }
 }

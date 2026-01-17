@@ -4,8 +4,8 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.U;
 import com.wdiscute.starcatcher.registry.ModItems;
 import com.wdiscute.starcatcher.storage.FishProperties;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import static com.wdiscute.starcatcher.registry.fishing.FishingPropertiesRegistry.*;
 
@@ -15,29 +15,29 @@ public class DGMinecraftFishes
     public static void bootstrap() {
 
         //ocean
-        register(overworldOceanFish(BuiltInRegistries.ITEM.wrapAsHolder(Items.COD))
+        register(overworldOceanFish(Registries.ITEM.getEntry(Items.COD))
                 .withDifficulty(FishProperties.Difficulty.EASY_MOVING)
                 .withSizeAndWeight(FishProperties.sizeWeight(80, 40, 12000, 7000)));
 
-        register(overworldOceanFish(BuiltInRegistries.ITEM.wrapAsHolder(Items.PUFFERFISH))
+        register(overworldOceanFish(Registries.ITEM.getEntry(Items.PUFFERFISH))
                 .withSizeAndWeight(FishProperties.sizeWeight(70, 20, 10000, 3000))
                 .withDifficulty(FishProperties.Difficulty.MEDIUM_VANISHING)
                 .withRarity(FishProperties.Rarity.UNCOMMON)
                 .withBaseChance(4));
 
         //river
-        register(overworldRiverFish(BuiltInRegistries.ITEM.wrapAsHolder(Items.SALMON))
+        register(overworldRiverFish(Registries.ITEM.getEntry(Items.SALMON))
                 .withSizeAndWeight(FishProperties.sizeWeight(80, 40, 10000, 8000)));
 
 
         //mobs
-        register(fish(BuiltInRegistries.ITEM.wrapAsHolder(Items.NETHER_STAR))
+        register(fish(Registries.ITEM.getEntry(Items.NETHER_STAR))
                 .withAlwaysSpawnEntity(true)
                 .withEntityToSpawn(U.holderEntity("minecraft", "wither"))
                 .withBaseChance(0)
                 .withBaitRestrictions(
                         FishProperties.BaitRestrictions.DEFAULT
-                                .withCorrectBait(BuiltInRegistries.ITEM.getKey(Items.WITHER_SKELETON_SKULL))
+                                .withCorrectBait(Registries.ITEM.getId(Items.WITHER_SKELETON_SKULL))
                                 .withCorrectBaitChanceAdded(200)
                 )
                 .withDifficulty(FishProperties.Difficulty.WITHER)
@@ -45,7 +45,7 @@ public class DGMinecraftFishes
                 .withRarity(FishProperties.Rarity.LEGENDARY)
         );
 
-        register(fish(BuiltInRegistries.ITEM.wrapAsHolder(Items.CREEPER_HEAD))
+        register(fish(Registries.ITEM.getEntry(Items.CREEPER_HEAD))
                 .withAlwaysSpawnEntity(true)
                 .withEntityToSpawn(U.holderEntity("minecraft", "creeper"))
                 .withBaseChance(0)

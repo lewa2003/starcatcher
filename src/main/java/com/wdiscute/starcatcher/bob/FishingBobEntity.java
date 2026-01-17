@@ -15,6 +15,7 @@ import com.wdiscute.starcatcher.registry.ModParticles;
 import com.wdiscute.starcatcher.registry.custom.tackleskin.ModTackleSkins;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.storage.TrophyProperties;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -37,7 +38,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -88,7 +88,7 @@ public class FishingBobEntity extends Projectile
     //server
     public FishingBobEntity(Level level, Player player, ItemStack rod)
     {
-        super(ModEntities.FISHING_BOB.get(), level);
+        super(ModEntities.FISHING_BOB, level);
 
         this.setOwner(player);
         this.player = player;
@@ -124,15 +124,15 @@ public class FishingBobEntity extends Projectile
         this.moveTo(d0, d1, d2, playerYRot, playerXRot);
         Vec3 vec3 = new Vec3(-f3, Mth.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
         double d3 = vec3.length();
-        vec3 = vec3.multiply(0.6 / d3 + this.random.triangle(0.5F, 0.0103365), 0.6 / d3 + this.random.triangle(0.5F, 0.0103365), 0.6 / d3 + this.random.triangle(0.5F, 0.0103365));
+        vec3 = vec3.multiply(0.6 / d3 + this.random.nextDouble() * 0.5 + 0.0103365, 0.6 / d3 + this.random.nextDouble() * 0.5 + 0.0103365, 0.6 / d3 + this.random.nextDouble() * 0.5 + 0.0103365);
         this.setDeltaMovement(vec3);
         this.setYRot((float) (Mth.atan2(vec3.x, vec3.z) * (double) 180.0F / (double) (float) Math.PI));
         this.setXRot((float) (Mth.atan2(vec3.y, vec3.horizontalDistance()) * (double) 180.0F / (double) (float) Math.PI));
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
 
-        if (!level.isClientSide)
-            ModDataAttachments.get(player, ModDataAttachments.FISHING_BOB).setUuid(player, this.uuid);
+        if (!level.isClientSide())
+            ModDataAttachments.get(player, ModDataAttachments.FISHING_BOB).setUuid(this.uuid);
 
         currentState = FishHookState.FLYING;
     }
@@ -189,9 +189,9 @@ public class FishingBobEntity extends Projectile
                         level(), position().x, position().y + 1.2f, position().z, is);
 
                 Vec3 vec3 = new Vec3(
-                        Math.clamp((player.position().x - position().x) / 25, -1, 1),
-                        0.7 + Math.clamp((player.position().y - position().y) / 20, -1, 1),
-                        Math.clamp((player.position().z - position().z) / 25, -1, 1));
+                        Mth.clamp((player.position().x - position().x) / 25, -1, 1),
+                        0.7 + Mth.clamp((player.position().y - position().y) / 20, -1, 1),
+                        Mth.clamp((player.position().z - position().z) / 25, -1, 1));
 
                 itemFished.setDeltaMovement(vec3);
                 level().addFreshEntity(itemFished);
@@ -251,7 +251,7 @@ public class FishingBobEntity extends Projectile
         else
         {
             //otherwise send fishing minigame payload to client
-            PacketDistributor.sendToPlayer(
+            ServerPlayNetworking.send(
                     ((ServerPlayer) player),
                     new FishingStartedPayload(fpToFish, rod)
             );
@@ -268,7 +268,7 @@ public class FishingBobEntity extends Projectile
                 return;
             }
 
-            if (bait.is(Items.BUCKET) && !fpToFish.catchInfo().bucketedFish().is(ModItems.MISSINGNO.getKey()))
+            if (bait.is(Items.BUCKET) && !fpToFish.catchInfo().bucketedFish().is(U.holderItem(ModItems.MISSINGNO)))
             {
                 bait.shrink(1);
                 ModDataComponents.set(rod, ModDataComponents.BAIT, new SingleStackContainer(bait));
@@ -279,7 +279,7 @@ public class FishingBobEntity extends Projectile
 
     private boolean shouldStopFishing(Player player)
     {
-        if (level().isClientSide) return false;
+        if (level().isClientSide()) return false;
 
         //if any modifier wants to stop fishing
         if(modifiers.stream().anyMatch(acm -> acm.shouldStopFishing())) return true;
@@ -308,7 +308,7 @@ public class FishingBobEntity extends Projectile
     public void lavaHurt()
     {
         super.lavaHurt();
-        if (!netherite_upgraded && !level().isClientSide)
+        if (!netherite_upgraded && !level().isClientSide())
         {
             kill();
         }
@@ -326,7 +326,7 @@ public class FishingBobEntity extends Projectile
     {
         super.tick();
 
-        if (!level().isClientSide)
+        if (!level().isClientSide())
         {
             if (currentState == FishHookState.FLYING) entityData.set(STATE, 1);
             if (currentState == FishHookState.BOBBING) entityData.set(STATE, 2);
@@ -359,8 +359,8 @@ public class FishingBobEntity extends Projectile
 
             if (!fluid.isEmpty())
             {
-                this.setDeltaMovement(this.getDeltaMovement().multiply(0.3, 0.3, 0.3));
-                if (!level().isClientSide) this.currentState = FishHookState.BOBBING;
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.3));
+                if (!level().isClientSide()) this.currentState = FishHookState.BOBBING;
                 return;
             }
         }
@@ -372,14 +372,14 @@ public class FishingBobEntity extends Projectile
             {
                 if (level().getFluidState(blockpos).is(Fluids.LAVA))
                     level().addParticle(
-                            ModParticles.FISHING_BITING_LAVA.get(),
+                            ModParticles.FISHING_BITING_LAVA,
                             position().x + random.nextFloat() - 0.5,
                             position().y + random.nextFloat() * 0.5 - 0.25,
                             position().z + random.nextFloat() - 0.5,
                             0, 0, 0);
                 else
                     level().addParticle(
-                            ModParticles.FISHING_BITING.get(),
+                            ModParticles.FISHING_BITING,
                             position().x + random.nextFloat() - 0.5,
                             position().y + random.nextFloat() * 0.5 - 0.25,
                             position().z + random.nextFloat() - 0.5,
@@ -401,7 +401,7 @@ public class FishingBobEntity extends Projectile
         //if theres no fluid on block or under, changes to FLYING
         if (fluid.isEmpty() && fluidBellow.isEmpty())
         {
-            if (!level().isClientSide) currentState = FishHookState.FLYING;
+            if (!level().isClientSide()) currentState = FishHookState.FLYING;
         }
 
         //TODO check for water level instead of just blockstate to make the entity sit better in water
@@ -455,7 +455,7 @@ public class FishingBobEntity extends Projectile
 
     private void checkForFish()
     {
-        if (!level().isClientSide && currentState == FishHookState.BOBBING)
+        if (!level().isClientSide() && currentState == FishHookState.BOBBING)
         {
             ticksInFluid++;
             int i = random.nextInt(chanceToFishEachTick);
@@ -463,12 +463,12 @@ public class FishingBobEntity extends Projectile
             {
                 if (Config.SHOW_EXCLAMATION_MARK_PARTICLE.get())
                     ((ServerLevel) level()).sendParticles(
-                            ModParticles.FISHING_NOTIFICATION.get(),
+                            ModParticles.FISHING_NOTIFICATION,
                             position().x, position().y + 1, position().z,
                             1, 0, 0, 0, 0);
 
                 this.setPos(position().x, position().y - 0.5f, position().z);
-                if (!level().isClientSide) currentState = FishHookState.BITING;
+                if (!level().isClientSide()) currentState = FishHookState.BITING;
                 this.playSound(SoundEvents.FISHING_BOBBER_SPLASH, 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
             }
         }

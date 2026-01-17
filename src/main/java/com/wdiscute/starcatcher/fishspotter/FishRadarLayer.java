@@ -126,7 +126,7 @@ public class FishRadarLayer implements LayeredDraw.Layer
 
         for (int i = 0; i < fpsInArea.size(); i++)
         {
-            ItemStack is = new ItemStack(ModItems.MISSINGNO.get());
+            ItemStack is = new ItemStack(ModItems.MISSINGNO);
 
             if (fishesCaught.contains(fpsInArea.get(i)))
             {

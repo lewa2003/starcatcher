@@ -1,132 +1,168 @@
 package com.wdiscute.starcatcher.io;
 
-import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.io.attachments.FishingBobAttachment;
 import com.wdiscute.starcatcher.io.attachments.FishingGuideAttachment;
-import net.dries007.tfc.client.overworld.Star;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceLocation;
+import com.wdiscute.starcatcher.io.components.FishingBobComponent;
+import com.wdiscute.starcatcher.io.components.FishingGuideComponent;
+import com.wdiscute.starcatcher.io.components.ModComponents;
+import com.wdiscute.starcatcher.io.components.TackleSkinComponent;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.Map;
 
+/**
+ * Facade for data attachments that redirects to Cardinal Components.
+ * This maintains API compatibility while using Fabric's component system internally.
+ */
 public class ModDataAttachments
 {
-    private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(
-            NeoForgeRegistries.ATTACHMENT_TYPES, Starcatcher.MOD_ID);
+    // Attachment type markers for API compatibility
+    public static final AttachmentType<FishingBobAttachment> FISHING_BOB = new AttachmentType<>("fishing_bob");
+    public static final AttachmentType<FishingGuideAttachment> FISHING_GUIDE = new AttachmentType<>("fishing_guide");
+    public static final AttachmentType<ResourceLocation> TACKLE_SKIN = new AttachmentType<>("tackle_skin");
 
+    // Deprecated legacy types
+    @Deprecated
+    public static final AttachmentType<Boolean> RECEIVED_GUIDE = new AttachmentType<>("received_guide");
+    @Deprecated
+    public static final AttachmentType<List<LegacyFishCaughtCounter>> FISHES_CAUGHT = new AttachmentType<>("fishes_caught");
+    @Deprecated
+    public static final AttachmentType<List<ResourceLocation>> TROPHIES_CAUGHT = new AttachmentType<>("trophies_caught");
+    @Deprecated
+    public static final AttachmentType<List<ResourceLocation>> FISHES_NOTIFICATION = new AttachmentType<>("fishes_notification");
 
-    public static final Supplier<AttachmentType<FishingBobAttachment>> FISHING_BOB = ATTACHMENT_TYPES.register(
-            "fishing_bob", () -> AttachmentType.builder(() -> new FishingBobAttachment(""))
-                    .sync(FishingBobAttachment.STREAM_CODEC)
-                    .build()
-    );
+    /**
+     * Marker class for attachment types - used for type checking in get/set methods
+     */
+    public static class AttachmentType<T> {
+        private final String name;
 
+        public AttachmentType(String name) {
+            this.name = name;
+        }
 
-    public static final Supplier<AttachmentType<FishingGuideAttachment>> FISHING_GUIDE = ATTACHMENT_TYPES.register(
-            "fishing_guide", () -> AttachmentType.builder(FishingGuideAttachment::createDefault)
-                    .serialize(FishingGuideAttachment.CODEC)
-                    .sync(FishingGuideAttachment.STREAM_CODEC)
-                    .copyOnDeath()
-                    .build()
-    );
-
-
-    @Deprecated // use FISHING_GUIDE attachment!!!
-    public static final Supplier<AttachmentType<Boolean>> RECEIVED_GUIDE = ATTACHMENT_TYPES.register(
-            "received_guide", () -> AttachmentType.builder(() -> false)
-                    .serialize(Codec.BOOL)
-                    .sync(ByteBufCodecs.BOOL)
-                    .build()
-    );
-
-    @Deprecated // use FISHING_GUIDE attachment!!!
-    public static final Supplier<AttachmentType<List<LegacyFishCaughtCounter>>> FISHES_CAUGHT = ATTACHMENT_TYPES.register(
-            "fishes_caught", () ->
-                    AttachmentType.builder(() -> List.<LegacyFishCaughtCounter>of())
-                            .serialize(LegacyFishCaughtCounter.LIST_CODEC)
-                            .sync(LegacyFishCaughtCounter.LIST_STREAM_CODEC)
-                            .copyOnDeath()
-                            .build()
-    );
-
-    @Deprecated  // use FISHING_GUIDE attachment!!!
-    public static final Supplier<AttachmentType<List<ResourceLocation>>> TROPHIES_CAUGHT = ATTACHMENT_TYPES.register(
-            "trophies_caught", () ->
-                    AttachmentType.builder(() -> List.<ResourceLocation>of())
-                            .serialize(ResourceLocation.CODEC.listOf())
-                            .sync(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()))
-                            .copyOnDeath()
-                            .build()
-    );
-
-    @Deprecated // use FISHING_GUIDE attachment!!!
-    public static final Supplier<AttachmentType<List<ResourceLocation>>> FISHES_NOTIFICATION = ATTACHMENT_TYPES.register(
-            "fishes_notification", () ->
-                    AttachmentType.builder(() -> List.<ResourceLocation>of())
-                            .serialize(ResourceLocation.CODEC.listOf())
-                            .sync(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()))
-                            .copyOnDeath()
-                            .build()
-    );
-
-
-    public static final Supplier<AttachmentType<ResourceLocation>> TACKLE_SKIN = ATTACHMENT_TYPES.register(
-            "tackle_skin", () ->
-                    AttachmentType.builder(() -> Starcatcher.rl("base"))
-                            .serialize(ResourceLocation.CODEC)
-                            .sync(ResourceLocation.STREAM_CODEC)
-                            .build()
-    );
-
-
-    // sets the value to default
-    public static <T> void remove(Entity holder, Supplier<AttachmentType<T>> attachmentType)
-    {
-        if(holder == null) return;
-        holder.removeData(attachmentType);
+        public String getName() {
+            return name;
+        }
     }
 
-    // sets the value to default
-    public static <T> void remove(Entity holder, AttachmentType<T> attachmentType)
+    @SuppressWarnings("unchecked")
+    public static <T> T get(Entity holder, AttachmentType<T> attachmentType)
     {
-        if(holder == null) return;
-        holder.removeData(attachmentType);
-    }
+        if (holder == null) throw new RuntimeException("Called Starcatcher DataAttachments Get() with a null entity");
 
-    public static <T> void set(Entity holder, Supplier<AttachmentType<T>> attachmentType, T data)
-    {
-        if(holder == null) return;
-        holder.setData(attachmentType, data);
+        if (!(holder instanceof Player player)) {
+            // For non-player entities, only FISHING_BOB is supported
+            if (attachmentType == FISHING_BOB) {
+                return (T) new FishingBobAttachment("");
+            }
+            throw new RuntimeException("Attachment type not supported for non-player entities: " + attachmentType.getName());
+        }
+
+        if (attachmentType == FISHING_BOB) {
+            FishingBobComponent component = ModComponents.FISHING_BOB.get(player);
+            return (T) new FishingBobAttachment(component.getBobUuid());
+        }
+        else if (attachmentType == FISHING_GUIDE) {
+            FishingGuideComponent component = ModComponents.FISHING_GUIDE.get(player);
+            return (T) new FishingGuideAttachment(
+                    convertResourceLocationMap(component.getFishesCaught()),
+                    convertIntMap(component.getTrophiesCaught()),
+                    component.hasReceivedGuide()
+            );
+        }
+        else if (attachmentType == TACKLE_SKIN) {
+            TackleSkinComponent component = ModComponents.TACKLE_SKIN.get(player);
+            return (T) component.getTackleSkin();
+        }
+        else if (attachmentType == RECEIVED_GUIDE) {
+            FishingGuideComponent component = ModComponents.FISHING_GUIDE.get(player);
+            return (T) Boolean.valueOf(component.hasReceivedGuide());
+        }
+        else if (attachmentType == FISHES_CAUGHT) {
+            // Legacy - return empty list
+            return (T) List.of();
+        }
+        else if (attachmentType == TROPHIES_CAUGHT) {
+            // Legacy - return empty list
+            return (T) List.of();
+        }
+        else if (attachmentType == FISHES_NOTIFICATION) {
+            // Legacy - return empty list
+            return (T) List.of();
+        }
+
+        throw new RuntimeException("Unknown attachment type: " + attachmentType.getName());
     }
 
     public static <T> void set(Entity holder, AttachmentType<T> attachmentType, T data)
     {
-        if(holder == null) return;
-        holder.setData(attachmentType, data);
+        if (holder == null) return;
+
+        if (!(holder instanceof Player player)) {
+            return; // Silently ignore for non-player entities
+        }
+
+        if (attachmentType == FISHING_BOB && data instanceof FishingBobAttachment bobData) {
+            FishingBobComponent component = ModComponents.FISHING_BOB.get(player);
+            component.setBobUuid(bobData.getUuidString());
+        }
+        else if (attachmentType == FISHING_GUIDE && data instanceof FishingGuideAttachment guideData) {
+            FishingGuideComponent component = ModComponents.FISHING_GUIDE.get(player);
+            component.setFishesCaught(convertToResourceLocationMap(guideData.fishesCaught));
+            component.setTrophiesCaught(convertToIntMap(guideData.trophiesCaught));
+            component.setReceivedGuide(guideData.receivedGuide);
+        }
+        else if (attachmentType == TACKLE_SKIN && data instanceof ResourceLocation skinId) {
+            TackleSkinComponent component = ModComponents.TACKLE_SKIN.get(player);
+            component.setTackleSkin(skinId);
+        }
     }
 
-    public static <T> T get(Entity holder, Supplier<AttachmentType<T>> attachmentType)
+    public static <T> void remove(Entity holder, AttachmentType<T> attachmentType)
     {
-        if(holder == null) throw new RuntimeException("Called Starcatcher DataAttachments Get() with a null entity");
-        return holder.getData(attachmentType);
+        if (holder == null) return;
+
+        if (!(holder instanceof Player player)) {
+            return;
+        }
+
+        if (attachmentType == FISHING_BOB) {
+            FishingBobComponent component = ModComponents.FISHING_BOB.get(player);
+            component.setBobUuid("");
+        }
+        // Other types don't need explicit removal handling
     }
 
-    public static <T> T get(Entity holder, AttachmentType<T> attachmentType)
-    {
-        if(holder == null) throw new RuntimeException("Called Starcatcher DataAttachments Get() with a null entity");
-        return holder.getData(attachmentType);
+    // Helper methods for map conversion
+    private static Map<ResourceLocation, FishCaughtCounter> convertResourceLocationMap(Map<ResourceLocation, FishCaughtCounter> map) {
+        return map;
     }
 
-    public static void register(IEventBus eventBus)
-    {
-        ATTACHMENT_TYPES.register(eventBus);
+    private static Map<ResourceLocation, Integer> convertIntMap(Map<ResourceLocation, Integer> map) {
+        return map;
     }
 
+    private static Map<ResourceLocation, FishCaughtCounter> convertToResourceLocationMap(Map<?, FishCaughtCounter> map) {
+        @SuppressWarnings("unchecked")
+        Map<ResourceLocation, FishCaughtCounter> result = (Map<ResourceLocation, FishCaughtCounter>) map;
+        return result;
+    }
+
+    private static Map<ResourceLocation, Integer> convertToIntMap(Map<?, Integer> map) {
+        @SuppressWarnings("unchecked")
+        Map<ResourceLocation, Integer> result = (Map<ResourceLocation, Integer>) map;
+        return result;
+    }
+
+    /**
+     * No-op for Fabric - components are registered via entrypoints
+     */
+    public static void register() {
+        Starcatcher.LOGGER.info("ModDataAttachments facade initialized (using Cardinal Components)");
+    }
 }

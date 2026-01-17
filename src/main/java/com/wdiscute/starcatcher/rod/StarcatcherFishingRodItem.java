@@ -11,8 +11,6 @@ import com.wdiscute.starcatcher.registry.custom.tackleskin.ModTackleSkins;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.MenuProvider;
@@ -38,12 +36,13 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
                 .rarity(Rarity.EPIC)
                 .fireResistant()
                 .stacksTo(1)
-                .component(ModDataComponents.BOBBER.get(), new SingleStackContainer(new ItemStack(ModItems.BOBBER.get())))
-                .component(ModDataComponents.BAIT.get(), SingleStackContainer.EMPTY)
-                .component(ModDataComponents.HOOK.get(), new SingleStackContainer(new ItemStack(ModItems.HOOK.get())))
+                .component(ModDataComponents.BOBBER, new SingleStackContainer(new ItemStack(ModItems.BOBBER)))
+                .component(ModDataComponents.BAIT, SingleStackContainer.EMPTY)
+                .component(ModDataComponents.HOOK, new SingleStackContainer(new ItemStack(ModItems.HOOK)))
         );
     }
 
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)
     {
         ItemStack is = player.getItemInHand(hand);
@@ -51,8 +50,8 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
         if (!is.is(StarcatcherTags.RODS))
             return InteractionResultHolder.pass(is);
 
-        FishingBobAttachment fishingBobAttachment = ModDataAttachments.get(player, ModDataAttachments.FISHING_BOB.get());
-        if (player.isCrouching() && fishingBobAttachment.isEmpty())
+        FishingBobAttachment fishingBobAttachment = ModDataAttachments.get(player, ModDataAttachments.FISHING_BOB);
+        if (player.isShiftKeyDown() && fishingBobAttachment.isEmpty())
         {
             player.openMenu(this);
             return InteractionResultHolder.success(is);
@@ -75,13 +74,13 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
 
                 fishingBobAttachment.setUuid(player, entity.getUUID());
                 if(ModDataComponents.has(is, ModDataComponents.TACKLE_SKIN))
-                    ModDataAttachments.set(entity, ModDataAttachments.TACKLE_SKIN.get(), ModDataComponents.get(is, ModDataComponents.TACKLE_SKIN));
+                    ModDataAttachments.set(entity, ModDataAttachments.TACKLE_SKIN, ModDataComponents.get(is, ModDataComponents.TACKLE_SKIN));
             }
         }
         else
         {
 
-            List<Entity> entities = level.getEntities(null, new AABB(-25, -65, -25, 25, 65, 25).move(player.position()));
+            List<Entity> entities = level.getEntities((Entity) null, new AABB(-25, -65, -25, 25, 65, 25).move(player.position()), e -> true);
 
             for (Entity entity : entities)
             {
@@ -92,7 +91,7 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
                         ModTackleSkins.get(player.level(), player.getItemInHand(hand)).onRetrieve(player);
 
                         fbe.kill();
-                        ModDataAttachments.remove(player, ModDataAttachments.FISHING_BOB.get());
+                        ModDataAttachments.remove(player, ModDataAttachments.FISHING_BOB);
                     }
                 }
             }
@@ -105,7 +104,7 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
 
 
     @Override
-    public boolean hasCraftingRemainingItem(ItemStack stack)
+    public boolean hasCraftingRemainingItem()
     {
         return true;
     }
@@ -123,12 +122,12 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
     }
 
     @Override
-    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player)
+    public @Nullable AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player)
     {
         if (player.getMainHandItem().is(StarcatcherTags.RODS))
-            return new FishingRodMenu(i, inventory, player.getMainHandItem());
+            return new FishingRodMenu(syncId, playerInventory, player.getMainHandItem());
         else
-            return new FishingRodMenu(i, inventory, player.getOffhandItem());
+            return new FishingRodMenu(syncId, playerInventory, player.getOffhandItem());
     }
 }
 

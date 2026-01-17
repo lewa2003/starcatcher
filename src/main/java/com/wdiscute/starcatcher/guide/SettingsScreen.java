@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.guide;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.wdiscute.starcatcher.Config;
 import com.wdiscute.starcatcher.U;
 import com.wdiscute.starcatcher.registry.ModItems;
@@ -8,15 +7,16 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.minigame.HitFakeParticle;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.io.ModDataComponents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector2d;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -142,12 +142,12 @@ public class SettingsScreen extends Screen
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta)
     {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        super.renderBackground(context, mouseX, mouseY, delta);
 
-        partial = partialTick;
-        PoseStack poseStack = guiGraphics.pose();
+        partial = delta;
+        PoseStack matrices = context.pose();
 
         int imageWidth = 512;
         int imageHeight = 256;
@@ -159,19 +159,19 @@ public class SettingsScreen extends Screen
         double y = mouseY - uiY;
 
         //settings
-        guiGraphics.blit(
+        context.blit(
                 SETTINGS, width / 2 - 100, height / 2 - 128,
-                256, 256, 0, 0, 256, 256, 256, 256);
+                0, 0, 256, 256, 256, 256);
 
         //GUI SCALE
-        guiGraphics.blit(
+        context.blit(
                 GUI_SCALE, width / 2 - 50, 0,
-                100, 50, 0, 0, 100, 50, 100, 50);
+                0, 0, 100, 50, 100, 50);
 
 
         //move markers
-        guiGraphics.drawString(this.font, "Move Markers", width / 2 + 72, height / 2 - 24, 0x000000, false);
-        if (moveMarkers) guiGraphics.fill(
+        context.drawString(this.font, "Move Markers", width / 2 + 72, height / 2 - 24, 0x000000, false);
+        if (moveMarkers) context.fill(
                 width / 2 + 62,
                 height / 2 - 22,
 
@@ -182,8 +182,8 @@ public class SettingsScreen extends Screen
         );
 
         //change rotation
-        guiGraphics.drawString(this.font, "Flip Rotation", width / 2 + 72, height / 2 - 3, 0x000000, false);
-        if (changeRotation) guiGraphics.fill(
+        context.drawString(this.font, "Flip Rotation", width / 2 + 72, height / 2 - 3, 0x000000, false);
+        if (changeRotation) context.fill(
                 width / 2 + 62,
                 height / 2 - 2,
 
@@ -207,20 +207,20 @@ public class SettingsScreen extends Screen
             comp.add(Component.literal("For most people, a delay of 0 works fine."));
             comp.add(Component.literal("Play around and see what feels natural to you"));
 
-            guiGraphics.renderTooltip(this.font, comp, Optional.empty(), mouseX, mouseY);
+            context.renderTooltip(this.font, comp, mouseX, mouseY);
         }
 
         //speed
-        guiGraphics.drawString(this.font, "Speed: " + speed, width / 2 + 78, height / 2 + 63, 0x000000, false);
+        context.drawString(this.font, "Speed: " + speed, width / 2 + 78, height / 2 + 63, 0x000000, false);
 
         //hit delay
-        guiGraphics.drawString(this.font, "Hit Delay: " + hitDelay, width / 2 + 73, height / 2 - 53, 0x000000, false);
+        context.drawString(this.font, "Hit Delay: " + hitDelay, width / 2 + 73, height / 2 - 53, 0x000000, false);
 
         //markers
-        guiGraphics.drawString(this.font, "Markers:", width / 2 + 63, height / 2 + 13, 0x000000, false);
+        context.drawString(this.font, "Markers:", width / 2 + 63, height / 2 + 13, 0x000000, false);
 
         if (pos1 != Integer.MIN_VALUE)
-            guiGraphics.fill(
+            context.fill(
                     width / 2 + 64,
                     height / 2 + 27,
 
@@ -231,7 +231,7 @@ public class SettingsScreen extends Screen
             );
 
         if (pos2 != Integer.MIN_VALUE)
-            guiGraphics.fill(
+            context.fill(
                     width / 2 + 83,
                     height / 2 + 27,
 
@@ -242,7 +242,7 @@ public class SettingsScreen extends Screen
             );
 
         if (posThin1 != Integer.MIN_VALUE)
-            guiGraphics.fill(
+            context.fill(
                     width / 2 + 102,
                     height / 2 + 27,
 
@@ -253,7 +253,7 @@ public class SettingsScreen extends Screen
             );
 
         if (posThin2 != Integer.MIN_VALUE)
-            guiGraphics.fill(
+            context.fill(
                     width / 2 + 121,
                     height / 2 + 27,
 
@@ -264,7 +264,7 @@ public class SettingsScreen extends Screen
             );
 
         if (posTreasure != Integer.MIN_VALUE)
-            guiGraphics.fill(
+            context.fill(
                     width / 2 + 140,
                     height / 2 + 27,
 
@@ -276,8 +276,8 @@ public class SettingsScreen extends Screen
 
 
         //Steady Bobber
-        guiGraphics.drawString(this.font, "Steady Bobber", width / 2 + 72, height / 2 + 43, 0x000000, false);
-        if (thinForgiving != SIZE_1) guiGraphics.fill(
+        context.drawString(this.font, "Steady Bobber", width / 2 + 72, height / 2 + 43, 0x000000, false);
+        if (thinForgiving != SIZE_1) context.fill(
                 width / 2 + 62,
                 height / 2 + 44,
 
@@ -288,9 +288,9 @@ public class SettingsScreen extends Screen
         );
 
         //Units
-        guiGraphics.drawString(this.font, Component.translatable(unitSelected.translationKey), width / 2 - 50, height / 2 + 102, 0x000000, false);
+        context.drawString(this.font, Component.translatable(unitSelected.translationKey), width / 2 - 50, height / 2 + 102, 0x000000, false);
 
-        hitParticles.forEach(p -> p.render(guiGraphics, width, height));
+        hitParticles.forEach(p -> p.render(context, width, height));
     }
 
     @Override
@@ -310,7 +310,7 @@ public class SettingsScreen extends Screen
         //gui less
         if (x > 226 && x < 240 && mouseY > 20 && mouseY < 50)
         {
-            if(ModList.get().isLoaded("distanthorizons"))
+            if(FabricLoader.getInstance().isModLoaded("distanthorizons"))
             {
                 Minecraft.getInstance().player.displayClientMessage(Component.literal("GUI Scale is not supported while Distant Horizons is installed. It causes a massive frame drop upon starting and ending the minigame."), false);
                 return false;
@@ -324,7 +324,7 @@ public class SettingsScreen extends Screen
         //gui more
         if (x > 267 && x < 280 && mouseY > 20 && mouseY < 50)
         {
-            if(ModList.get().isLoaded("distanthorizons"))
+            if(FabricLoader.getInstance().isModLoaded("distanthorizons"))
             {
                 Minecraft.getInstance().player.displayClientMessage(Component.literal("GUI Scale is not supported while Distant Horizons is installed. It causes a massive frame drop upon starting and ending the minigame."), false);
                 return false;
@@ -454,15 +454,15 @@ public class SettingsScreen extends Screen
     }
 
     @Override
-    public void onClose()
+    public void close()
     {
         Config.HIT_DELAY.set((double) hitDelay);
         Config.HIT_DELAY.save();
 
-        if(!ModList.get().isLoaded("distanthorizons"))
+        if(!FabricLoader.getInstance().isModLoaded("distanthorizons"))
             Minecraft.getInstance().options.guiScale().set(previousGuiScale);
 
-        this.minecraft.popGuiLayer();
+        this.minecraft.setScreen(null);
     }
 
     private void addParticles(int posInDegrees, int count)
@@ -595,7 +595,7 @@ public class SettingsScreen extends Screen
     }
 
     @Override
-    public boolean isPauseScreen()
+    public boolean shouldPause()
     {
         return false;
     }

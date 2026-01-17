@@ -2,21 +2,16 @@ package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.advancement.MinigameCompletedTrigger;
-import net.minecraft.advancements.CriterionTrigger;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.advancements.CriteriaTriggers;
 
 import java.util.function.Supplier;
 
 public interface ModCriterionTriggers {
-    DeferredRegister<CriterionTrigger<?>> REGISTRY = DeferredRegister.create(BuiltInRegistries.TRIGGER_TYPES, Starcatcher.MOD_ID);
+    Supplier<MinigameCompletedTrigger> MINIGAME_COMPLETED = () -> MINIGAME_COMPLETED_INSTANCE;
+    MinigameCompletedTrigger MINIGAME_COMPLETED_INSTANCE = CriteriaTriggers.register(Starcatcher.MOD_ID + ":minigame_completed", new MinigameCompletedTrigger());
 
-    Supplier<MinigameCompletedTrigger> MINIGAME_COMPLETED = REGISTRY.register("minigame_completed", MinigameCompletedTrigger::new);
-
-
-    static void register(IEventBus eventBus)
+    static void register()
     {
-        REGISTRY.register(eventBus);
+        // Triggers are registered via CriteriaTriggers.register in field initializers
     }
 }

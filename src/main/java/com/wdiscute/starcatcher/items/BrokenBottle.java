@@ -49,7 +49,7 @@ public class BrokenBottle extends Item implements ProjectileItem
                 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
         );
 
-        if (!level.isClientSide) {
+        if (!level.isClientSideSide) {
             BottleEntity bottleEntity = new BottleEntity(level, player);
             bottleEntity.setItem(itemstack);
             bottleEntity.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);
@@ -58,7 +58,7 @@ public class BrokenBottle extends Item implements ProjectileItem
 
         player.awardStat(Stats.ITEM_USED.get(this));
         itemstack.consume(1, player);
-        return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
+        return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSideSide());
     }
 
     @Override

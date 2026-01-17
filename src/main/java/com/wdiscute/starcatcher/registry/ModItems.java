@@ -16,318 +16,609 @@ import com.wdiscute.starcatcher.registry.custom.tackleskin.ModTackleSkins;
 import com.wdiscute.starcatcher.rod.StarcatcherFishingRodItem;
 import com.wdiscute.starcatcher.secretnotes.NoteContainer;
 import com.wdiscute.starcatcher.secretnotes.SecretNote;
-import net.minecraft.world.item.Item;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 
-public interface ModItems
-{
+import java.util.ArrayList;
+import java.util.List;
 
-    static void registerExtra()
-    {
-        //this works!
-        if (ModList.get().isLoaded("tide"))
-        {
-            //DeferredItem<Item> FISH = ITEMS_REGISTRY.register("fish", FishItem::new);
-        }
+/**
+ * Mod items registration for Fabric
+ */
+public class ModItems {
+
+    // Lists to track items by category (for creative tabs)
+    public static final List<Item> ALL_ITEMS = new ArrayList<>();
+    public static final List<Item> RODS = new ArrayList<>();
+    public static final List<Item> BAITS = new ArrayList<>();
+    public static final List<Item> HOOKS = new ArrayList<>();
+    public static final List<Item> BOBBERS = new ArrayList<>();
+    public static final List<Item> FISH = new ArrayList<>();
+    public static final List<Item> TRASH = new ArrayList<>();
+    public static final List<Item> TEMPLATES = new ArrayList<>();
+    public static final List<Item> DEV_ITEMS = new ArrayList<>();
+
+    // Dev items
+    public static Item SETTINGS;
+    public static Item MISSINGNO;
+    public static Item UNKNOWN_FISH;
+
+    // General items
+    public static Item GUIDE;
+    public static Item FISH_RADAR;
+    public static Item STARCATCHER_TWINE;
+
+    // Hooks
+    public static Item HOOK;
+    public static Item SHINY_HOOK;
+    public static Item GOLD_HOOK;
+    public static Item MOSSY_HOOK;
+    public static Item STONE_HOOK;
+    public static Item SPLIT_HOOK;
+    public static Item HEAVY_HOOK;
+
+    // Bobbers
+    public static Item BOBBER;
+    public static Item STEADY_BOBBER;
+    public static Item CLEAR_BOBBER;
+    public static Item AQUA_BOBBER;
+    public static Item VANILLA_BOBBER;
+
+    // Baits
+    public static Item WORM;
+    public static Item ALMIGHTY_WORM;
+    public static Item SEEKING_WORM;
+    public static Item GUNPOWDER_BAIT;
+    public static Item CHERRY_BAIT;
+    public static Item LUSH_BAIT;
+    public static Item SCULK_BAIT;
+    public static Item DRIPSTONE_BAIT;
+    public static Item MURKWATER_BAIT;
+    public static Item LEGENDARY_BAIT;
+    public static Item METEOROLOGICAL_BAIT;
+
+    // Bobber skin templates
+    public static Item PEARL_SMITHING_TEMPLATE;
+    public static Item KIMBE_SMITHING_TEMPLATE;
+    public static Item COLORFUL_SMITHING_TEMPLATE;
+    public static Item CLEAR_SMITHING_TEMPLATE;
+    public static Item FROG_SMITHING_TEMPLATE;
+    public static Item KING_SMITHING_TEMPLATE;
+
+    // Rods
+    public static Item ROD;
+    public static Item NATURALIST_ROD;
+    public static Item ICEBORN_ROD;
+    public static Item MAGMAFORGED_ROD;
+    public static Item SLIMED_ROD;
+    public static Item SHARKTOOTH_ROD;
+    public static Item AZURE_CRYSTAL_ROD;
+    public static Item GOOD_OLD_ROD;
+    public static Item BAMBOO_ROD;
+    public static Item OBSIDIAN_ROD;
+    public static Item ALPHA_ROD;
+    public static Item BONER_ROD;
+    public static Item SKY_ROD;
+    public static Item LUSH_GLOWBERRY_ROD;
+    public static Item HUMBLE_ROD;
+
+    // Secrets
+    public static Item SECRET_NOTE;
+    public static Item BROKEN_BOTTLE;
+
+    // Notes
+    public static Item DRIFTING_WATERLOGGED_BOTTLE;
+    public static Item SCALDING_BOTTLE;
+    public static Item BURNING_BOTTLE;
+    public static Item HOPEFUL_BOTTLE;
+    public static Item HOPELESS_BOTTLE;
+    public static Item TRUE_BLUE_BOTTLE;
+    public static Item WITHERED_BOTTLE;
+
+    // Cheater items
+    public static Item AWARD_ALL_FISHES;
+    public static Item AWARD_ONE_FISH;
+    public static Item REVOKE_ALL_FISHES;
+    public static Item AWARD_ALL_TROPHIES;
+    public static Item REVOKE_ALL_TROPHIES;
+    public static Item AWARD_ALL_SECRETS;
+    public static Item REVOKE_ALL_SECRETS;
+    public static Item REVOKE_ALL_EXTRAS;
+
+    // Treasure
+    public static Item WATERLOGGED_SATCHEL;
+    public static Item FISH_BONES;
+
+    // =================== FISH ===================
+
+    // Lake fish
+    public static Item OBIDONTIEE;
+    public static Item SILVERVEIL_PERCH;
+    public static Item ELDERSCALE;
+    public static Item DRIFTFIN;
+    public static Item TWILIGHT_KOI;
+    public static Item THUNDER_BASS;
+    public static Item LIGHTNING_BASS;
+    public static Item BOOT;
+
+    // Swamp fish
+    public static Item SLUDGE_CATFISH;
+    public static Item LILY_SNAPPER;
+    public static Item SAGE_CATFISH;
+    public static Item MOSSY_BOOT;
+
+    // Dark oak forest
+    public static Item PALE_CARP;
+    public static Item PALE_PINFISH;
+    public static Item PINFISH;
+
+    // Icy lake
+    public static Item FROSTJAW_TROUT;
+    public static Item CRYSTALBACK_TROUT;
+    public static Item AURORA;
+    public static Item WINTERY_PIKE;
+
+    // Warm lake
+    public static Item SANDTAIL;
+    public static Item MIRAGE_CARP;
+    public static Item SCORCHFISH;
+    public static Item CACTIFISH;
+    public static Item AGAVE_BREAM;
+
+    // Mountain
+    public static Item SUNNY_STURGEON;
+    public static Item ROCKGILL;
+    public static Item PEAKDWELLER;
+    public static Item SUN_SEEKING_CARP;
+
+    // Cherry grove
+    public static Item BLOSSOMFISH;
+    public static Item PETALDRIFT_CARP;
+    public static Item PINK_KOI;
+    public static Item MORGANITE;
+    public static Item ROSE_SIAMESE_FISH;
+    public static Item VESANI;
+
+    // Icy mountain
+    public static Item CRYSTALBACK_STURGEON;
+    public static Item ICETOOTH_STURGEON;
+    public static Item BOREAL;
+    public static Item CRYSTALBACK_BOREAL;
+
+    // Rivers
+    public static Item SILVERFIN_PIKE;
+    public static Item CARPENJOE;
+    public static Item WILLOW_BREAM;
+    public static Item DRIFTING_BREAM;
+    public static Item DOWNFALL_BREAM;
+    public static Item HOLLOWBELLY_DARTER;
+    public static Item MISTBACK_CHUB;
+    public static Item BLUEGIGI;
+    public static Item DRIED_SEAWEED;
+
+    // Icy river
+    public static Item FROSTGILL_CHUB;
+    public static Item CRYSTALBACK_MINNOW;
+    public static Item AZURE_CRYSTALBACK_MINNOW;
+    public static Item BLUE_CRYSTAL_FIN;
+
+    // Saltwater
+    public static Item IRONJAW_HERRING;
+    public static Item DEEPJAW_HERRING;
+    public static Item DUSKTAIL_SNAPPER;
+    public static Item JOEL;
+    public static Item REDSCALED_TUNA;
+    public static Item BIGEYE_TUNA;
+    public static Item SEA_BASS;
+    public static Item WATERLOGGED_BOTTLE;
+
+    // Beaches
+    public static Item CONCH;
+    public static Item CLAM;
+
+    // Mushroom islands
+    public static Item SHROOMFISH;
+    public static Item SPOREFISH;
+
+    // Underground
+    public static Item GOLD_FAN;
+    public static Item GEODE_EEL;
+
+    // Caves
+    public static Item WHITEVEIL;
+    public static Item BLACK_EEL;
+    public static Item AMETHYSTBACK;
+    public static Item STONEFISH;
+
+    // Dripstone caves
+    public static Item FOSSILIZED_ANGELFISH;
+    public static Item DRIPFIN;
+    public static Item YELLOWSTONE_FISH;
+
+    // Lush caves
+    public static Item LUSH_PIKE;
+    public static Item VIVID_MOSS;
+    public static Item THE_QUARRISH;
+
+    // Deepslate
+    public static Item GHOSTLY_PIKE;
+    public static Item AQUAMARINE_PIKE;
+    public static Item GARNET_MACKEREL;
+    public static Item BRIGHT_AMETHYST_SNAPPER;
+    public static Item DARK_AMETHYST_SNAPPER;
+    public static Item DEEPSLATEFISH;
+
+    // Deep dark
+    public static Item SCULKFISH;
+    public static Item WARD;
+    public static Item GLOWING_DARK;
+
+    // Overworld surface lava
+    public static Item SUNEATER;
+    public static Item PYROTROUT;
+    public static Item OBSIDIAN_EEL;
+
+    // Overworld underground lava
+    public static Item MOLTEN_SHRIMP;
+    public static Item OBSIDIAN_CRAB;
+
+    // Overworld deepslate lava
+    public static Item SCORCHED_BLOODSUCKER;
+    public static Item MOLTEN_DEEPSLATE_CRAB;
+
+    // Nether
+    public static Item EMBERGILL;
+    public static Item SCALDING_PIKE;
+    public static Item CINDER_SQUID;
+    public static Item LAVA_CRAB;
+    public static Item MAGMA_FISH;
+    public static Item GLOWSTONE_SEEKER;
+    public static Item GLOWSTONE_PUFFERFISH;
+    public static Item WILLISH;
+    public static Item CERBERAY;
+    public static Item LAVA_CRAB_CLAW;
+
+    // The End
+    public static Item CHARFISH;
+    public static Item CHORUS_CRAB;
+    public static Item END_GLOW;
+    public static Item VOIDBITER;
+
+    // Bucket
+    public static Item STARCAUGHT_BUCKET;
+
+    /**
+     * Register all items
+     */
+    public static void register() {
+        Starcatcher.LOGGER.info("Registering items");
+
+        // Dev items
+        SETTINGS = registerDev("settings", new Item(new Item.Settings()));
+        MISSINGNO = registerDev("missingno", new BasicItem());
+        UNKNOWN_FISH = registerDev("unknown_fish", new BasicItem());
+
+        // General items
+        GUIDE = registerItem("starcatcher_guide", new FishingGuideItem());
+        FISH_RADAR = registerItem("fish_radar", new SingleStackBasicItem());
+        STARCATCHER_TWINE = registerItem("starcatcher_twine", new SingleStackBasicItem());
+
+        // Hooks
+        HOOK = registerHook("hook", new SingleStackBasicItem());
+        SHINY_HOOK = registerHook("shiny_hook", new MinigameModifierItem(ModMinigameModifiers.SPAWN_TREASURE_ON_THREE_HITS));
+        GOLD_HOOK = registerHook("gold_hook", new CatchModifierItem(ModCatchModifiers.EXTRA_EXP_BASED_ON_PERFORMANCE));
+        MOSSY_HOOK = registerHook("mossy_hook", new MinigameModifierItem(ModMinigameModifiers.HARDER_WITH_TREASURE_ON_PERFECT));
+        STONE_HOOK = registerHook("stone_hook", new MinigameModifierItem(ModMinigameModifiers.STOP_DECAY_ON_HIT));
+        SPLIT_HOOK = registerHook("split_hook", new CatchModifierItem(ModCatchModifiers.EXTRA_ITEM));
+        HEAVY_HOOK = registerHook("heavy_hook", new MinigameModifierItem(ModMinigameModifiers.SLOWER_MOVING_SWEET_SPOTS));
+
+        // Bobbers
+        BOBBER = registerBobber("bobber", new SingleStackBasicItem());
+        STEADY_BOBBER = registerBobber("steady_bobber", new MinigameModifierItem(ModMinigameModifiers.BIGGER_GREEN_SWEET_SPOTS));
+        CLEAR_BOBBER = registerBobber("clear_bobber", new MinigameModifierItem(ModMinigameModifiers.SLOWER_VANISHING));
+        AQUA_BOBBER = registerBobber("aqua_bobber", new MinigameModifierItem(ModMinigameModifiers.ADD_AQUA_SWEET_SPOT));
+        VANILLA_BOBBER = registerBobber("vanilla_bobber", new CatchModifierItem(ModCatchModifiers.VANILLA_LOOT));
+
+        // Baits
+        WORM = registerBait("worm", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
+        ALMIGHTY_WORM = registerBait("almighty_worm", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME, ModCatchModifiers.FISH_ENTITY));
+        SEEKING_WORM = registerBait("seeking_worm", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME, ModCatchModifiers.GUARANTEE_NEW_FISH_ALWAYS));
+        GUNPOWDER_BAIT = registerBait("gunpowder_bait", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
+        CHERRY_BAIT = registerBait("cherry_bait", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
+        LUSH_BAIT = registerBait("lush_bait", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
+        SCULK_BAIT = registerBait("sculk_bait", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
+        DRIPSTONE_BAIT = registerBait("dripstone_bait", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
+        MURKWATER_BAIT = registerBait("murkwater_bait", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
+        LEGENDARY_BAIT = registerBait("legendary_bait", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
+        METEOROLOGICAL_BAIT = registerBait("meteorological_bait", new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME, ModCatchModifiers.IGNORE_DAYTIME_AND_WEATHER_RESTRICTIONS));
+
+        // Templates
+        PEARL_SMITHING_TEMPLATE = registerTemplate("pearl_smithing_template", new TackleSkinItem(ModTackleSkins.PEARL_TACKLE_SKIN));
+        KIMBE_SMITHING_TEMPLATE = registerTemplate("kimbe_smithing_template", new TackleSkinItem(ModTackleSkins.KIMBE_TACKLE_SKIN));
+        COLORFUL_SMITHING_TEMPLATE = registerTemplate("colorful_smithing_template", new TackleSkinItem(ModTackleSkins.COLORFUL_TACKLE_SKIN));
+        CLEAR_SMITHING_TEMPLATE = registerTemplate("clear_smithing_template", new TackleSkinItem(ModTackleSkins.CLEAR_TACKLE_SKIN));
+        FROG_SMITHING_TEMPLATE = registerTemplate("frog_smithing_template", new TackleSkinItem(ModTackleSkins.FROG_TACKLE_SKIN));
+        KING_SMITHING_TEMPLATE = registerTemplate("king_smithing_template", new TackleSkinItem(ModTackleSkins.KING_TACKLE_SKIN));
+
+        // Rods
+        ROD = registerRod("starcatcher_rod", new StarcatcherFishingRodItem());
+        NATURALIST_ROD = registerRod("naturalist_rod", new StarcatcherFishingRodItem());
+        ICEBORN_ROD = registerRod("iceborn_rod", new StarcatcherFishingRodItem());
+        MAGMAFORGED_ROD = registerRod("magmaforged_rod", new StarcatcherFishingRodItem());
+        SLIMED_ROD = registerRod("slimed_rod", new StarcatcherFishingRodItem());
+        SHARKTOOTH_ROD = registerRod("sharktooth_rod", new StarcatcherFishingRodItem());
+        AZURE_CRYSTAL_ROD = registerRod("azure_crystal_rod", new StarcatcherFishingRodItem());
+        GOOD_OLD_ROD = registerRod("good_old_rod", new StarcatcherFishingRodItem());
+        BAMBOO_ROD = registerRod("bamboo_rod", new StarcatcherFishingRodItem());
+        OBSIDIAN_ROD = registerRod("obsidian_rod", new StarcatcherFishingRodItem());
+        ALPHA_ROD = registerRod("alpha_rod", new StarcatcherFishingRodItem());
+        BONER_ROD = registerRod("boner_rod", new StarcatcherFishingRodItem());
+        SKY_ROD = registerRod("sky_rod", new StarcatcherFishingRodItem());
+        LUSH_GLOWBERRY_ROD = registerRod("lush_glowberry_rod", new StarcatcherFishingRodItem());
+        HUMBLE_ROD = registerRod("humble_rod", new StarcatcherFishingRodItem());
+
+        // Secrets
+        SECRET_NOTE = registerItem("secret_note", new SecretNote());
+        BROKEN_BOTTLE = registerItem("broken_bottle", new BrokenBottle());
+
+        // Notes
+        DRIFTING_WATERLOGGED_BOTTLE = registerItem("drifting_waterlogged_bottle", new NoteContainer(SecretNote.Note.CRYSTAL_HOOK));
+        SCALDING_BOTTLE = registerItem("scalding_bottle", new NoteContainer(new Item.Settings().maxCount(1).fireproof(), SecretNote.Note.ARNWULF_1));
+        BURNING_BOTTLE = registerItem("burning_bottle", new NoteContainer(new Item.Settings().maxCount(1).fireproof(), SecretNote.Note.ARNWULF_2));
+        HOPEFUL_BOTTLE = registerItem("hopeful_bottle", new NoteContainer(SecretNote.Note.HOPEFUL_NOTE));
+        HOPELESS_BOTTLE = registerItem("hopeless_bottle", new NoteContainer(SecretNote.Note.HOPELESS_NOTE));
+        TRUE_BLUE_BOTTLE = registerItem("true_blue_bottle", new NoteContainer(SecretNote.Note.TRUE_BLUE));
+        WITHERED_BOTTLE = registerItem("withered_bottle", new NoteContainer(SecretNote.Note.WITHER));
+
+        // Cheater items
+        AWARD_ALL_FISHES = registerDev("award_all_fishes", new AwardAllFishes());
+        AWARD_ONE_FISH = registerDev("award_one_fish", new AwardOneFish());
+        REVOKE_ALL_FISHES = registerDev("revoke_all_fishes", new RevokeAllFishes());
+        AWARD_ALL_TROPHIES = registerDev("award_all_trophies", new AwardAllTrophies());
+        REVOKE_ALL_TROPHIES = registerDev("revoke_all_trophies", new RevokeAllTrophies());
+        AWARD_ALL_SECRETS = registerDev("award_all_secrets", new AwardAllSecrets());
+        REVOKE_ALL_SECRETS = registerDev("revoke_all_secrets", new RevokeAllSecrets());
+        REVOKE_ALL_EXTRAS = registerDev("revoke_all_extras", new RevokeAllExtras());
+
+        // Treasure
+        WATERLOGGED_SATCHEL = registerItem("waterlogged_satchel", new WaterloggedSatchel());
+        FISH_BONES = registerItem("fish_bones", new BasicItem());
+
+        // =================== FISH ===================
+        registerAllFish();
+
+        // Bucket
+        STARCAUGHT_BUCKET = registerItem("starcaught_bucket", new StarcaughtBucket(Fluids.WATER));
+
+        Starcatcher.LOGGER.info("Registered {} items", ALL_ITEMS.size());
     }
 
+    private static void registerAllFish() {
+        // Lake fish
+        OBIDONTIEE = registerFish("obidontiee", new FishItem());
+        SILVERVEIL_PERCH = registerFish("silverveil_perch", new FishItem());
+        ELDERSCALE = registerFish("elderscale", new FishItem());
+        DRIFTFIN = registerFish("driftfin", new FishItem());
+        TWILIGHT_KOI = registerFish("twilight_koi", new FishItem());
+        THUNDER_BASS = registerFish("thunder_bass", new FishItem());
+        LIGHTNING_BASS = registerFish("lightning_bass", new FishItem());
+        BOOT = registerTrash("boot", new BasicItem());
 
-    DeferredRegister.Items ITEMS_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
-    DeferredRegister.Items RODS_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
-    DeferredRegister.Items BAITS_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
-    DeferredRegister.Items HOOKS_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
-    DeferredRegister.Items BOBBERS_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
+        // Swamp fish
+        SLUDGE_CATFISH = registerFish("sludge_catfish", new FishItem());
+        LILY_SNAPPER = registerFish("lily_snapper", new FishItem());
+        SAGE_CATFISH = registerFish("sage_catfish", new FishItem());
+        MOSSY_BOOT = registerTrash("mossy_boot", new BasicItem());
 
-    //fishes which have a model and swim in water
-    DeferredRegister.Items FISH_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
-    DeferredRegister.Items KINDA_BUT_NOT_REALLY_FISH_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
-    DeferredRegister.Items TRASH_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
+        // Dark oak forest
+        PALE_CARP = registerFish("pale_carp", new FishItem());
+        PALE_PINFISH = registerFish("pale_pinfish", new FishItem());
+        PINFISH = registerFish("pinfish", new FishItem());
 
-    DeferredRegister.Items TEMPLATES_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
-    DeferredRegister.Items BLOCKITEMS_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
+        // Icy lake
+        FROSTJAW_TROUT = registerFish("frostjaw_trout", new FishItem());
+        CRYSTALBACK_TROUT = registerFish("crystalback_trout", new FishItem());
+        AURORA = registerFish("aurora", new FishItem());
+        WINTERY_PIKE = registerFish("wintery_pike", new FishItem());
 
-    DeferredRegister.Items DEV_REGISTRY = DeferredRegister.createItems(Starcatcher.MOD_ID);
+        // Warm lake
+        SANDTAIL = registerFish("sandtail", new FishItem());
+        MIRAGE_CARP = registerFish("mirage_carp", new FishItem());
+        SCORCHFISH = registerFish("scorchfish", new FishItem());
+        CACTIFISH = registerFish("cactifish", new FishItem());
+        AGAVE_BREAM = registerFish("agave_bream", new FishItem());
 
-    DeferredItem<Item> SETTINGS = DEV_REGISTRY.register(
-            "settings", () -> new Item(new Item.Properties())
-            {
-                //dev stuff
+        // Mountain
+        SUNNY_STURGEON = registerFish("sunny_sturgeon", new FishItem());
+        ROCKGILL = registerFish("rockgill", new FishItem());
+        PEAKDWELLER = registerFish("peakdweller", new FishItem());
+        SUN_SEEKING_CARP = registerFish("sun_seeking_carp", new FishItem());
 
-            });
+        // Cherry grove
+        BLOSSOMFISH = registerFish("blossomfish", new FishItem());
+        PETALDRIFT_CARP = registerFish("petaldrift_carp", new FishItem());
+        PINK_KOI = registerFish("pink_koi", new FishItem());
+        MORGANITE = registerFish("morganite", new FishItem());
+        ROSE_SIAMESE_FISH = registerFish("rose_siamese_fish", new FishItem());
+        VESANI = registerFish("vesani", new FishItem());
 
-    DeferredItem<Item> MISSINGNO = DEV_REGISTRY.register("missingno", BasicItem::new);
-    DeferredItem<Item> UNKNOWN_FISH = DEV_REGISTRY.register("unknown_fish", BasicItem::new);
+        // Icy mountain
+        CRYSTALBACK_STURGEON = registerFish("crystalback_sturgeon", new FishItem());
+        ICETOOTH_STURGEON = registerFish("icetooth_sturgeon", new FishItem());
+        BOREAL = registerFish("boreal", new FishItem());
+        CRYSTALBACK_BOREAL = registerFish("crystalback_boreal", new FishItem());
 
-    DeferredItem<Item> GUIDE = ITEMS_REGISTRY.register("starcatcher_guide", FishingGuideItem::new);
+        // Rivers
+        SILVERFIN_PIKE = registerFish("silverfin_pike", new FishItem());
+        CARPENJOE = registerFish("carpenjoe", new FishItem());
+        WILLOW_BREAM = registerFish("willow_bream", new FishItem());
+        DRIFTING_BREAM = registerFish("drifting_bream", new FishItem());
+        DOWNFALL_BREAM = registerFish("downfall_bream", new FishItem());
+        HOLLOWBELLY_DARTER = registerFish("hollowbelly_darter", new FishItem());
+        MISTBACK_CHUB = registerFish("mistback_chub", new FishItem());
+        BLUEGIGI = registerFish("bluegigi", new FishItem());
+        DRIED_SEAWEED = registerTrash("dried_seaweed", new FishItem());
 
-    DeferredItem<Item> FISH_RADAR = ITEMS_REGISTRY.register("fish_radar", SingleStackBasicItem::new);
+        // Icy river
+        FROSTGILL_CHUB = registerFish("frostgill_chub", new FishItem());
+        CRYSTALBACK_MINNOW = registerFish("crystalback_minnow", new FishItem());
+        AZURE_CRYSTALBACK_MINNOW = registerFish("azure_crystalback_minnow", new FishItem());
+        BLUE_CRYSTAL_FIN = registerFish("blue_crystal_fin", new FishItem());
 
-    DeferredItem<Item> STARCATCHER_TWINE = ITEMS_REGISTRY.register("starcatcher_twine", SingleStackBasicItem::new);
+        // Saltwater
+        IRONJAW_HERRING = registerFish("ironjaw_herring", new FishItem());
+        DEEPJAW_HERRING = registerFish("deepjaw_herring", new FishItem());
+        DUSKTAIL_SNAPPER = registerFish("dusktail_snapper", new FishItem());
+        JOEL = registerFish("joel", new FishItem());
+        REDSCALED_TUNA = registerFish("redscaled_tuna", new FishItem());
+        BIGEYE_TUNA = registerFish("bigeye_tuna", new FishItem());
+        SEA_BASS = registerFish("sea_bass", new FishItem());
+        WATERLOGGED_BOTTLE = registerTrash("waterlogged_bottle", new BasicItem());
 
-    //hooks
-    DeferredItem<Item> HOOK = HOOKS_REGISTRY.register("hook", SingleStackBasicItem::new);
-    DeferredItem<Item> SHINY_HOOK = HOOKS_REGISTRY.register("shiny_hook", () -> new MinigameModifierItem(ModMinigameModifiers.SPAWN_TREASURE_ON_THREE_HITS));
-    DeferredItem<Item> GOLD_HOOK = HOOKS_REGISTRY.register("gold_hook", () -> new CatchModifierItem(ModCatchModifiers.EXTRA_EXP_BASED_ON_PERFORMANCE));
-    DeferredItem<Item> MOSSY_HOOK = HOOKS_REGISTRY.register("mossy_hook", () -> new MinigameModifierItem(ModMinigameModifiers.HARDER_WITH_TREASURE_ON_PERFECT));
-    DeferredItem<Item> STONE_HOOK = HOOKS_REGISTRY.register("stone_hook", () -> new MinigameModifierItem(ModMinigameModifiers.STOP_DECAY_ON_HIT));
-    DeferredItem<Item> SPLIT_HOOK = HOOKS_REGISTRY.register("split_hook", () -> new CatchModifierItem(ModCatchModifiers.EXTRA_ITEM));
-    //TODO add stabilizing hook, no idea what for
-    //DeferredItem<Item> STABILIZING_HOOK = HOOKS_REGISTRY.register("stabilizing_hook", () -> new MinigameModifierItem(ModMinigameModifiers.NO_FLIP));
-    DeferredItem<Item> HEAVY_HOOK = HOOKS_REGISTRY.register("heavy_hook", () -> new MinigameModifierItem(ModMinigameModifiers.SLOWER_MOVING_SWEET_SPOTS));
+        // Beaches
+        CONCH = registerTrash("conch", new BasicItem());
+        CLAM = registerTrash("clam", new BasicItem());
 
-    //bobbers
-    DeferredItem<Item> BOBBER = BOBBERS_REGISTRY.register("bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> STEADY_BOBBER = BOBBERS_REGISTRY.register("steady_bobber", () -> new MinigameModifierItem(ModMinigameModifiers.BIGGER_GREEN_SWEET_SPOTS));
-    DeferredItem<Item> CLEAR_BOBBER = BOBBERS_REGISTRY.register("clear_bobber", () -> new MinigameModifierItem(ModMinigameModifiers.SLOWER_VANISHING));
-    DeferredItem<Item> AQUA_BOBBER = BOBBERS_REGISTRY.register("aqua_bobber", () -> new MinigameModifierItem(ModMinigameModifiers.ADD_AQUA_SWEET_SPOT));
-    DeferredItem<Item> VANILLA_BOBBER = BOBBERS_REGISTRY.register("vanilla_bobber", () -> new CatchModifierItem(ModCatchModifiers.VANILLA_LOOT));
+        // Mushroom islands
+        SHROOMFISH = registerFish("shroomfish", new FishItem());
+        SPOREFISH = registerFish("sporefish", new FishItem());
 
-    //baits
-    DeferredItem<Item> WORM = BAITS_REGISTRY.register("worm", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
-    DeferredItem<Item> ALMIGHTY_WORM = BAITS_REGISTRY.register("almighty_worm", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME, ModCatchModifiers.FISH_ENTITY));
-    DeferredItem<Item> SEEKING_WORM = BAITS_REGISTRY.register("seeking_worm", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME, ModCatchModifiers.GUARANTEE_NEW_FISH_ALWAYS));
+        // Underground
+        GOLD_FAN = registerFish("gold_fan", new FishItem());
+        GEODE_EEL = registerFish("geode_eel", new FishItem());
 
-    DeferredItem<Item> GUNPOWDER_BAIT = BAITS_REGISTRY.register("gunpowder_bait", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
-    DeferredItem<Item> CHERRY_BAIT = BAITS_REGISTRY.register("cherry_bait", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
-    DeferredItem<Item> LUSH_BAIT = BAITS_REGISTRY.register("lush_bait", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
-    DeferredItem<Item> SCULK_BAIT = BAITS_REGISTRY.register("sculk_bait", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
-    DeferredItem<Item> DRIPSTONE_BAIT = BAITS_REGISTRY.register("dripstone_bait", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
-    DeferredItem<Item> MURKWATER_BAIT = BAITS_REGISTRY.register("murkwater_bait", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
-    DeferredItem<Item> LEGENDARY_BAIT = BAITS_REGISTRY.register("legendary_bait", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME));
-    DeferredItem<Item> METEOROLOGICAL_BAIT = BAITS_REGISTRY.register("meteorological_bait", () -> new CatchModifierItem(64, ModCatchModifiers.DECREASES_LURE_TIME, ModCatchModifiers.IGNORE_DAYTIME_AND_WEATHER_RESTRICTIONS));
+        // Caves
+        WHITEVEIL = registerFish("whiteveil", new FishItem());
+        BLACK_EEL = registerFish("black_eel", new FishItem());
+        AMETHYSTBACK = registerFish("amethystback", new FishItem());
+        STONEFISH = registerFish("stonefish", new FishItem());
 
+        // Dripstone caves
+        FOSSILIZED_ANGELFISH = registerFish("fossilized_angelfish", new FishItem());
+        DRIPFIN = registerFish("dripfin", new FishItem());
+        YELLOWSTONE_FISH = registerFish("yellowstone_fish", new FishItem());
 
-    //bobber skin templates
-    DeferredItem<Item> PEARL_SMITHING_TEMPLATE = TEMPLATES_REGISTRY.register("pearl_smithing_template", () -> new TackleSkinItem(ModTackleSkins.PEARL_TACKLE_SKIN));
-    DeferredItem<Item> KIMBE_SMITHING_TEMPLATE = TEMPLATES_REGISTRY.register("kimbe_smithing_template", () -> new TackleSkinItem(ModTackleSkins.KIMBE_TACKLE_SKIN));
-    DeferredItem<Item> COLORFUL_SMITHING_TEMPLATE = TEMPLATES_REGISTRY.register("colorful_smithing_template", () -> new TackleSkinItem(ModTackleSkins.COLORFUL_TACKLE_SKIN));
-    DeferredItem<Item> CLEAR_SMITHING_TEMPLATE = TEMPLATES_REGISTRY.register("clear_smithing_template", () -> new TackleSkinItem(ModTackleSkins.CLEAR_TACKLE_SKIN));
-    DeferredItem<Item> FROG_SMITHING_TEMPLATE = TEMPLATES_REGISTRY.register("frog_smithing_template", () -> new TackleSkinItem(ModTackleSkins.FROG_TACKLE_SKIN));
-    DeferredItem<Item> KING_SMITHING_TEMPLATE = TEMPLATES_REGISTRY.register("king_smithing_template", () -> new TackleSkinItem(ModTackleSkins.KING_TACKLE_SKIN));
+        // Lush caves
+        LUSH_PIKE = registerFish("lush_pike", new FishItem());
+        VIVID_MOSS = registerFish("vivid_moss", new FishItem());
+        THE_QUARRISH = registerFish("the_quarrish", new FishItem());
 
-    //rods
-    DeferredItem<Item> ROD = RODS_REGISTRY.register("starcatcher_rod", StarcatcherFishingRodItem::new);
+        // Deepslate
+        GHOSTLY_PIKE = registerFish("ghostly_pike", new FishItem());
+        AQUAMARINE_PIKE = registerFish("aquamarine_pike", new FishItem());
+        GARNET_MACKEREL = registerFish("garnet_mackerel", new FishItem());
+        BRIGHT_AMETHYST_SNAPPER = registerFish("bright_amethyst_snapper", new FishItem());
+        DARK_AMETHYST_SNAPPER = registerFish("dark_amethyst_snapper", new FishItem());
+        DEEPSLATEFISH = registerFish("deepslatefish", new FishItem());
 
-    //fishing rod skins
-    DeferredItem<Item> NATURALIST_ROD = RODS_REGISTRY.register("naturalist_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> ICEBORN_ROD = RODS_REGISTRY.register("iceborn_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> MAGMAFORGED_ROD = RODS_REGISTRY.register("magmaforged_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> SLIMED_ROD = RODS_REGISTRY.register("slimed_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> SHARKTOOTH_ROD = RODS_REGISTRY.register("sharktooth_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> AZURE_CRYSTAL_ROD = RODS_REGISTRY.register("azure_crystal_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> GOOD_OLD_ROD = RODS_REGISTRY.register("good_old_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> BAMBOO_ROD = RODS_REGISTRY.register("bamboo_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> OBSIDIAN_ROD = RODS_REGISTRY.register("obsidian_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> ALPHA_ROD = RODS_REGISTRY.register("alpha_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> BONER_ROD = RODS_REGISTRY.register("boner_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> SKY_ROD = RODS_REGISTRY.register("sky_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> LUSH_GLOWBERRY_ROD = RODS_REGISTRY.register("lush_glowberry_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> HUMBLE_ROD = RODS_REGISTRY.register("humble_rod", StarcatcherFishingRodItem::new);
+        // Deep dark
+        SCULKFISH = registerFish("sculkfish", new FishItem());
+        WARD = registerFish("ward", new FishItem());
+        GLOWING_DARK = registerFish("glowing_dark", new FishItem());
 
-    //secrets
-    DeferredItem<Item> SECRET_NOTE = ITEMS_REGISTRY.register("secret_note", SecretNote::new);
-    DeferredItem<Item> BROKEN_BOTTLE = ITEMS_REGISTRY.register("broken_bottle", BrokenBottle::new);
+        // Overworld surface lava
+        SUNEATER = registerFish("suneater", new FireResistantBasicItem());
+        PYROTROUT = registerFish("pyrotrout", new FireResistantBasicItem());
+        OBSIDIAN_EEL = registerFish("obsidian_eel", new FireResistantBasicItem());
 
-    //notes
-    DeferredItem<Item> DRIFTING_WATERLOGGED_BOTTLE = ITEMS_REGISTRY.register("drifting_waterlogged_bottle", () -> new NoteContainer(SecretNote.Note.CRYSTAL_HOOK));
+        // Overworld underground lava
+        MOLTEN_SHRIMP = registerFish("molten_shrimp", new FireResistantBasicItem());
+        OBSIDIAN_CRAB = registerFish("obsidian_crab", new FireResistantBasicItem());
 
-    DeferredItem<Item> SCALDING_BOTTLE = ITEMS_REGISTRY.register("scalding_bottle", () -> new NoteContainer(new Item.Properties().stacksTo(1).fireResistant(), SecretNote.Note.ARNWULF_1));
+        // Overworld deepslate lava
+        SCORCHED_BLOODSUCKER = registerFish("scorched_bloodsucker", new FireResistantBasicItem());
+        MOLTEN_DEEPSLATE_CRAB = registerFish("molten_deepslate_crab", new FireResistantBasicItem());
 
-    DeferredItem<Item> BURNING_BOTTLE = ITEMS_REGISTRY.register("burning_bottle", () -> new NoteContainer(new Item.Properties().stacksTo(1).fireResistant(), SecretNote.Note.ARNWULF_2));
+        // Nether
+        EMBERGILL = registerFish("embergill", new FireResistantBasicItem());
+        SCALDING_PIKE = registerFish("scalding_pike", new FireResistantBasicItem());
+        CINDER_SQUID = registerFish("cinder_squid", new FireResistantBasicItem());
+        LAVA_CRAB = registerFish("lava_crab", new FireResistantBasicItem());
+        MAGMA_FISH = registerFish("magma_fish", new FireResistantBasicItem());
+        GLOWSTONE_SEEKER = registerFish("glowstone_seeker", new FireResistantBasicItem());
+        GLOWSTONE_PUFFERFISH = registerFish("glowstone_pufferfish", new FireResistantBasicItem());
+        WILLISH = registerFish("willish", new FireResistantBasicItem());
+        CERBERAY = registerFish("cerberay", new FireResistantBasicItem());
+        LAVA_CRAB_CLAW = registerTrash("lava_crab_claw", new FireResistantBasicItem());
 
-    DeferredItem<Item> HOPEFUL_BOTTLE = ITEMS_REGISTRY.register("hopeful_bottle", () -> new NoteContainer(SecretNote.Note.HOPEFUL_NOTE));
+        // The End
+        CHARFISH = registerFish("charfish", new FishItem());
+        CHORUS_CRAB = registerFish("chorus_crab", new FishItem());
+        END_GLOW = registerFish("end_glow", new FishItem());
+        VOIDBITER = registerFish("voidbiter", new FishItem());
+    }
 
-    DeferredItem<Item> HOPELESS_BOTTLE = ITEMS_REGISTRY.register("hopeless_bottle", () -> new NoteContainer(SecretNote.Note.HOPELESS_NOTE));
+    // =================== HELPER METHODS ===================
 
-    DeferredItem<Item> TRUE_BLUE_BOTTLE = ITEMS_REGISTRY.register("true_blue_bottle", () -> new NoteContainer(SecretNote.Note.TRUE_BLUE));
+    private static Item registerItem(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        return registered;
+    }
 
-    DeferredItem<Item> WITHERED_BOTTLE = ITEMS_REGISTRY.register("withered_bottle", () -> new NoteContainer(SecretNote.Note.WITHER));
+    private static Item registerRod(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        RODS.add(registered);
+        return registered;
+    }
 
+    private static Item registerBait(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        BAITS.add(registered);
+        return registered;
+    }
 
-    //cheater items
-    DeferredItem<Item> AWARD_ALL_FISHES = DEV_REGISTRY.register("award_all_fishes", AwardAllFishes::new);
-    DeferredItem<Item> AWARD_ONE_FISH = DEV_REGISTRY.register("award_one_fish", AwardOneFish::new);
-    DeferredItem<Item> REVOKE_ALL_FISHES = DEV_REGISTRY.register("revoke_all_fishes", RevokeAllFishes::new);
+    private static Item registerHook(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        HOOKS.add(registered);
+        return registered;
+    }
 
-    DeferredItem<Item> AWARD_ALL_TROPHIES = DEV_REGISTRY.register("award_all_trophies", AwardAllTrophies::new);
-    DeferredItem<Item> REVOKE_ALL_TROPHIES = DEV_REGISTRY.register("revoke_all_trophies", RevokeAllTrophies::new);
+    private static Item registerBobber(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        BOBBERS.add(registered);
+        return registered;
+    }
 
-    DeferredItem<Item> AWARD_ALL_SECRETS = DEV_REGISTRY.register("award_all_secrets", AwardAllSecrets::new);
-    DeferredItem<Item> REVOKE_ALL_SECRETS = DEV_REGISTRY.register("revoke_all_secrets", RevokeAllSecrets::new);
+    private static Item registerTemplate(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        TEMPLATES.add(registered);
+        return registered;
+    }
 
-    DeferredItem<Item> REVOKE_ALL_EXTRAS = DEV_REGISTRY.register("revoke_all_extras", RevokeAllExtras::new);
+    private static Item registerFish(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        FISH.add(registered);
+        return registered;
+    }
 
-    //treasure
-    DeferredItem<Item> WATERLOGGED_SATCHEL = ITEMS_REGISTRY.register("waterlogged_satchel", WaterloggedSatchel::new);
+    private static Item registerTrash(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        TRASH.add(registered);
+        return registered;
+    }
 
-    DeferredItem<Item> FISH_BONES = ITEMS_REGISTRY.register("fish_bones", BasicItem::new);
+    private static Item registerDev(String id, Item item) {
+        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        ALL_ITEMS.add(registered);
+        DEV_ITEMS.add(registered);
+        return registered;
+    }
 
-    //
-    //  ,---. ,--.         ,--.
-    // /  .-' `--'  ,---.  |  ,---.   ,---.   ,---.
-    // |  `-, ,--. (  .-'  |  .-.  | | .-. : (  .-'
-    // |  .-' |  | .-'  `) |  | |  | \   --. .-'  `)
-    // `--'   `--' `----'  `--' `--'  `----' `----'
-    //
-
-    //lake
-    DeferredItem<Item> OBIDONTIEE = FISH_REGISTRY.register("obidontiee", FishItem::new);
-    DeferredItem<Item> SILVERVEIL_PERCH = FISH_REGISTRY.register("silverveil_perch", FishItem::new);
-    DeferredItem<Item> ELDERSCALE = FISH_REGISTRY.register("elderscale", FishItem::new);
-    DeferredItem<Item> DRIFTFIN = FISH_REGISTRY.register("driftfin", FishItem::new);
-    DeferredItem<Item> TWILIGHT_KOI = FISH_REGISTRY.register("twilight_koi", FishItem::new);
-    DeferredItem<Item> THUNDER_BASS = FISH_REGISTRY.register("thunder_bass", FishItem::new);
-    DeferredItem<Item> LIGHTNING_BASS = FISH_REGISTRY.register("lightning_bass", FishItem::new);
-    DeferredItem<Item> BOOT = TRASH_REGISTRY.register("boot", BasicItem::new);
-
-    //swamp
-    DeferredItem<Item> SLUDGE_CATFISH = FISH_REGISTRY.register("sludge_catfish", FishItem::new);
-    DeferredItem<Item> LILY_SNAPPER = FISH_REGISTRY.register("lily_snapper", FishItem::new);
-    DeferredItem<Item> SAGE_CATFISH = FISH_REGISTRY.register("sage_catfish", FishItem::new);
-    DeferredItem<Item> MOSSY_BOOT = TRASH_REGISTRY.register("mossy_boot", BasicItem::new);
-
-    //darkoak_forest
-    DeferredItem<Item> PALE_CARP = FISH_REGISTRY.register("pale_carp", FishItem::new);
-    DeferredItem<Item> PALE_PINFISH = FISH_REGISTRY.register("pale_pinfish", FishItem::new);
-    DeferredItem<Item> PINFISH = FISH_REGISTRY.register("pinfish", FishItem::new);
-
-    //icy lake
-    DeferredItem<Item> FROSTJAW_TROUT = FISH_REGISTRY.register("frostjaw_trout", FishItem::new);
-    DeferredItem<Item> CRYSTALBACK_TROUT = FISH_REGISTRY.register("crystalback_trout", FishItem::new);
-    DeferredItem<Item> AURORA = FISH_REGISTRY.register("aurora", FishItem::new);
-    DeferredItem<Item> WINTERY_PIKE = FISH_REGISTRY.register("wintery_pike", FishItem::new);
-
-    //warm lake (desert/savanna etc)
-    DeferredItem<Item> SANDTAIL = FISH_REGISTRY.register("sandtail", FishItem::new);
-    DeferredItem<Item> MIRAGE_CARP = FISH_REGISTRY.register("mirage_carp", FishItem::new);
-    DeferredItem<Item> SCORCHFISH = FISH_REGISTRY.register("scorchfish", FishItem::new);
-    DeferredItem<Item> CACTIFISH = FISH_REGISTRY.register("cactifish", FishItem::new);
-    DeferredItem<Item> AGAVE_BREAM = FISH_REGISTRY.register("agave_bream", FishItem::new);
-
-    //mountain
-    DeferredItem<Item> SUNNY_STURGEON = FISH_REGISTRY.register("sunny_sturgeon", FishItem::new);
-    DeferredItem<Item> ROCKGILL = FISH_REGISTRY.register("rockgill", FishItem::new);
-    DeferredItem<Item> PEAKDWELLER = FISH_REGISTRY.register("peakdweller", FishItem::new);
-    DeferredItem<Item> SUN_SEEKING_CARP = FISH_REGISTRY.register("sun_seeking_carp", FishItem::new);
-
-    //cherry grove
-    DeferredItem<Item> BLOSSOMFISH = FISH_REGISTRY.register("blossomfish", FishItem::new);
-    DeferredItem<Item> PETALDRIFT_CARP = FISH_REGISTRY.register("petaldrift_carp", FishItem::new);
-    DeferredItem<Item> PINK_KOI = FISH_REGISTRY.register("pink_koi", FishItem::new);
-    DeferredItem<Item> MORGANITE = FISH_REGISTRY.register("morganite", FishItem::new);
-    DeferredItem<Item> ROSE_SIAMESE_FISH = FISH_REGISTRY.register("rose_siamese_fish", FishItem::new);
-    DeferredItem<Item> VESANI = FISH_REGISTRY.register("vesani", FishItem::new);
-
-    //icy mountain
-    DeferredItem<Item> CRYSTALBACK_STURGEON = FISH_REGISTRY.register("crystalback_sturgeon", FishItem::new);
-    DeferredItem<Item> ICETOOTH_STURGEON = FISH_REGISTRY.register("icetooth_sturgeon", FishItem::new);
-    DeferredItem<Item> BOREAL = FISH_REGISTRY.register("boreal", FishItem::new);
-    DeferredItem<Item> CRYSTALBACK_BOREAL = FISH_REGISTRY.register("crystalback_boreal", FishItem::new);
-
-    //rivers
-    DeferredItem<Item> SILVERFIN_PIKE = FISH_REGISTRY.register("silverfin_pike", FishItem::new);
-    DeferredItem<Item> CARPENJOE = FISH_REGISTRY.register("carpenjoe", FishItem::new);
-    DeferredItem<Item> WILLOW_BREAM = FISH_REGISTRY.register("willow_bream", FishItem::new);
-    DeferredItem<Item> DRIFTING_BREAM = FISH_REGISTRY.register("drifting_bream", FishItem::new);
-    DeferredItem<Item> DOWNFALL_BREAM = FISH_REGISTRY.register("downfall_bream", FishItem::new);
-    DeferredItem<Item> HOLLOWBELLY_DARTER = FISH_REGISTRY.register("hollowbelly_darter", FishItem::new);
-    DeferredItem<Item> MISTBACK_CHUB = FISH_REGISTRY.register("mistback_chub", FishItem::new);
-    DeferredItem<Item> BLUEGIGI = FISH_REGISTRY.register("bluegigi", FishItem::new);
-    DeferredItem<Item> DRIED_SEAWEED = TRASH_REGISTRY.register("dried_seaweed", FishItem::new);
-
-    //icy river
-    DeferredItem<Item> FROSTGILL_CHUB = FISH_REGISTRY.register("frostgill_chub", FishItem::new);
-    DeferredItem<Item> CRYSTALBACK_MINNOW = FISH_REGISTRY.register("crystalback_minnow", FishItem::new);
-    DeferredItem<Item> AZURE_CRYSTALBACK_MINNOW = FISH_REGISTRY.register("azure_crystalback_minnow", FishItem::new);
-    DeferredItem<Item> BLUE_CRYSTAL_FIN = FISH_REGISTRY.register("blue_crystal_fin", FishItem::new);
-
-    //saltwater
-    DeferredItem<Item> IRONJAW_HERRING = FISH_REGISTRY.register("ironjaw_herring", FishItem::new);
-    DeferredItem<Item> DEEPJAW_HERRING = FISH_REGISTRY.register("deepjaw_herring", FishItem::new);
-    DeferredItem<Item> DUSKTAIL_SNAPPER = FISH_REGISTRY.register("dusktail_snapper", FishItem::new);
-    DeferredItem<Item> JOEL = FISH_REGISTRY.register("joel", FishItem::new);
-    DeferredItem<Item> REDSCALED_TUNA = FISH_REGISTRY.register("redscaled_tuna", FishItem::new);
-    DeferredItem<Item> BIGEYE_TUNA = FISH_REGISTRY.register("bigeye_tuna", FishItem::new);
-    DeferredItem<Item> SEA_BASS = FISH_REGISTRY.register("sea_bass", FishItem::new);
-    DeferredItem<Item> WATERLOGGED_BOTTLE = TRASH_REGISTRY.register("waterlogged_bottle", BasicItem::new);
-
-    //beaches
-    DeferredItem<Item> CONCH = TRASH_REGISTRY.register("conch", BasicItem::new);
-    DeferredItem<Item> CLAM = TRASH_REGISTRY.register("clam", BasicItem::new);
-
-    //mushroom islands
-    DeferredItem<Item> SHROOMFISH = FISH_REGISTRY.register("shroomfish", FishItem::new);
-    DeferredItem<Item> SPOREFISH = FISH_REGISTRY.register("sporefish", FishItem::new);
-
-    //underground
-    DeferredItem<Item> GOLD_FAN = FISH_REGISTRY.register("gold_fan", FishItem::new);
-    DeferredItem<Item> GEODE_EEL = KINDA_BUT_NOT_REALLY_FISH_REGISTRY.register("geode_eel", FishItem::new);
-
-    //caves
-    DeferredItem<Item> WHITEVEIL = FISH_REGISTRY.register("whiteveil", FishItem::new);
-    DeferredItem<Item> BLACK_EEL = KINDA_BUT_NOT_REALLY_FISH_REGISTRY.register("black_eel", FishItem::new);
-    DeferredItem<Item> AMETHYSTBACK = FISH_REGISTRY.register("amethystback", FishItem::new);
-    DeferredItem<Item> STONEFISH = FISH_REGISTRY.register("stonefish", FishItem::new);
-
-    //dripstone caves
-    DeferredItem<Item> FOSSILIZED_ANGELFISH = FISH_REGISTRY.register("fossilized_angelfish", FishItem::new);
-    DeferredItem<Item> DRIPFIN = FISH_REGISTRY.register("dripfin", FishItem::new);
-    DeferredItem<Item> YELLOWSTONE_FISH = FISH_REGISTRY.register("yellowstone_fish", FishItem::new);
-
-    //lush caves
-    DeferredItem<Item> LUSH_PIKE = FISH_REGISTRY.register("lush_pike", FishItem::new);
-    DeferredItem<Item> VIVID_MOSS = FISH_REGISTRY.register("vivid_moss", FishItem::new);
-    DeferredItem<Item> THE_QUARRISH = FISH_REGISTRY.register("the_quarrish", FishItem::new);
-
-    //deepslate
-    DeferredItem<Item> GHOSTLY_PIKE = FISH_REGISTRY.register("ghostly_pike", FishItem::new);
-    DeferredItem<Item> AQUAMARINE_PIKE = FISH_REGISTRY.register("aquamarine_pike", FishItem::new);
-    DeferredItem<Item> GARNET_MACKEREL = FISH_REGISTRY.register("garnet_mackerel", FishItem::new);
-    DeferredItem<Item> BRIGHT_AMETHYST_SNAPPER = FISH_REGISTRY.register("bright_amethyst_snapper", FishItem::new);
-    DeferredItem<Item> DARK_AMETHYST_SNAPPER = FISH_REGISTRY.register("dark_amethyst_snapper", FishItem::new);
-    DeferredItem<Item> DEEPSLATEFISH = FISH_REGISTRY.register("deepslatefish", FishItem::new);
-
-    //deep dark
-    DeferredItem<Item> SCULKFISH = FISH_REGISTRY.register("sculkfish", FishItem::new);
-    DeferredItem<Item> WARD = FISH_REGISTRY.register("ward", FishItem::new);
-    DeferredItem<Item> GLOWING_DARK = FISH_REGISTRY.register("glowing_dark", FishItem::new);
-
-    //overworld surface lava
-    DeferredItem<Item> SUNEATER = FISH_REGISTRY.register("suneater", FireResistantBasicItem::new);
-    DeferredItem<Item> PYROTROUT = FISH_REGISTRY.register("pyrotrout", FireResistantBasicItem::new);
-    DeferredItem<Item> OBSIDIAN_EEL = KINDA_BUT_NOT_REALLY_FISH_REGISTRY.register("obsidian_eel", FireResistantBasicItem::new);
-
-    //overworld underground lava
-    DeferredItem<Item> MOLTEN_SHRIMP = FISH_REGISTRY.register("molten_shrimp", FireResistantBasicItem::new);
-    DeferredItem<Item> OBSIDIAN_CRAB = KINDA_BUT_NOT_REALLY_FISH_REGISTRY.register("obsidian_crab", FireResistantBasicItem::new);
-
-    //overworld deepslate lava
-    DeferredItem<Item> SCORCHED_BLOODSUCKER = FISH_REGISTRY.register("scorched_bloodsucker", FireResistantBasicItem::new);
-    DeferredItem<Item> MOLTEN_DEEPSLATE_CRAB = FISH_REGISTRY.register("molten_deepslate_crab", FireResistantBasicItem::new);
-
-    //nether
-    DeferredItem<Item> EMBERGILL = FISH_REGISTRY.register("embergill", FireResistantBasicItem::new);
-    DeferredItem<Item> SCALDING_PIKE = FISH_REGISTRY.register("scalding_pike", FireResistantBasicItem::new);
-    DeferredItem<Item> CINDER_SQUID = FISH_REGISTRY.register("cinder_squid", FireResistantBasicItem::new);
-    DeferredItem<Item> LAVA_CRAB = KINDA_BUT_NOT_REALLY_FISH_REGISTRY.register("lava_crab", FireResistantBasicItem::new);
-    DeferredItem<Item> MAGMA_FISH = FISH_REGISTRY.register("magma_fish", FireResistantBasicItem::new);
-    DeferredItem<Item> GLOWSTONE_SEEKER = FISH_REGISTRY.register("glowstone_seeker", FireResistantBasicItem::new);
-    DeferredItem<Item> GLOWSTONE_PUFFERFISH = FISH_REGISTRY.register("glowstone_pufferfish", FireResistantBasicItem::new);
-    DeferredItem<Item> WILLISH = FISH_REGISTRY.register("willish", FireResistantBasicItem::new);
-
-    DeferredItem<Item> CERBERAY = FISH_REGISTRY.register("cerberay", FireResistantBasicItem::new);
-
-    DeferredItem<Item> LAVA_CRAB_CLAW = TRASH_REGISTRY.register("lava_crab_claw", FireResistantBasicItem::new);
-
-    //the end
-    DeferredItem<Item> CHARFISH = FISH_REGISTRY.register("charfish", FishItem::new);
-    DeferredItem<Item> CHORUS_CRAB = KINDA_BUT_NOT_REALLY_FISH_REGISTRY.register("chorus_crab", FishItem::new);
-    DeferredItem<Item> END_GLOW = FISH_REGISTRY.register("end_glow", FishItem::new);
-    DeferredItem<Item> VOIDBITER = FISH_REGISTRY.register("voidbiter", FishItem::new);
-
-    //bucket
-    DeferredItem<Item> STARCAUGHT_BUCKET = ITEMS_REGISTRY.register("starcaught_bucket", () -> new StarcaughtBucket(Fluids.WATER));
+    /**
+     * Check if a mod is loaded (for compatibility)
+     */
+    public static boolean isModLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
+    }
 }

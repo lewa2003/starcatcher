@@ -4,9 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.io.ExtraComposites;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.core.UUIDUtil;
 
 import java.util.List;
 import java.util.UUID;
@@ -30,20 +30,20 @@ public class TournamentPlayerScore
                     Codec.INT.optionalFieldOf("common", 0).forGetter(TournamentPlayerScore::getCommon),
                     Codec.INT.optionalFieldOf("uncommon", 0).forGetter(TournamentPlayerScore::getUncommon),
                     Codec.INT.optionalFieldOf("rare", 0).forGetter(TournamentPlayerScore::getRare),
-                    Codec.INT.optionalFieldOf("epic", 0).forGetter(TournamentPlayerScore::getRare),
+                    Codec.INT.optionalFieldOf("epic", 0).forGetter(TournamentPlayerScore::getEpic),
                     Codec.INT.optionalFieldOf("legendary", 0).forGetter(TournamentPlayerScore::getLegendary)
             ).apply(instance, TournamentPlayerScore::new)
     );
 
     public static final StreamCodec<ByteBuf, TournamentPlayerScore> STREAM_CODEC = ExtraComposites.composite(
-            UUIDUtil.STREAM_CODEC, t -> t.playerUUID,
-            ByteBufCodecs.INT, TournamentPlayerScore::getScore,
-            ByteBufCodecs.INT, TournamentPlayerScore::getMisses,
-            ByteBufCodecs.INT, TournamentPlayerScore::getCommon,
-            ByteBufCodecs.INT, TournamentPlayerScore::getUncommon,
-            ByteBufCodecs.INT, TournamentPlayerScore::getRare,
-            ByteBufCodecs.INT, TournamentPlayerScore::getEpic,
-            ByteBufCodecs.INT, TournamentPlayerScore::getLegendary,
+            UUIDUtil.PACKET_CODEC, t -> t.playerUUID,
+            ByteBufCodecs.INTEGER, TournamentPlayerScore::getScore,
+            ByteBufCodecs.INTEGER, TournamentPlayerScore::getMisses,
+            ByteBufCodecs.INTEGER, TournamentPlayerScore::getCommon,
+            ByteBufCodecs.INTEGER, TournamentPlayerScore::getUncommon,
+            ByteBufCodecs.INTEGER, TournamentPlayerScore::getRare,
+            ByteBufCodecs.INTEGER, TournamentPlayerScore::getEpic,
+            ByteBufCodecs.INTEGER, TournamentPlayerScore::getLegendary,
             TournamentPlayerScore::new
     );
 

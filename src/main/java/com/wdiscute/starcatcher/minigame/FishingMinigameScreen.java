@@ -1,16 +1,14 @@
 package com.wdiscute.starcatcher.minigame;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.Config;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.StarcatcherTags;
 import com.wdiscute.starcatcher.U;
 import com.wdiscute.starcatcher.io.ModDataComponents;
 import com.wdiscute.starcatcher.io.network.FishingCompletedPayload;
+import com.wdiscute.starcatcher.io.network.ModNetworking;
 import com.wdiscute.starcatcher.registry.custom.minigamemodifiers.BaseModifier;
 import com.wdiscute.starcatcher.registry.ModItems;
 import com.wdiscute.starcatcher.registry.ModKeymappings;
@@ -18,25 +16,28 @@ import com.wdiscute.starcatcher.registry.custom.minigamemodifiers.AbstractMiniga
 import com.wdiscute.starcatcher.registry.custom.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.registry.custom.tackleskin.BaseTackleSkin;
 import com.wdiscute.starcatcher.storage.FishProperties;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.mojang.math.Axis;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.world.level.Level;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Quaternionf;
 import org.joml.Vector2d;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +45,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-public class FishingMinigameScreen extends Screen implements GuiEventListener
+public class FishingMinigameScreen extends Screen
 {
     public static final ResourceLocation TEXTURE = Starcatcher.rl("textures/gui/minigame/minigame.png");
     private static final ResourceLocation NETHER = Starcatcher.rl("textures/gui/minigame/nether.png");
@@ -123,7 +124,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         this.difficulty = fp.dif();
 
         //if override is not missingno (default) then use the override item set
-        if (!fp.catchInfo().overrideMinigameWith().is(ModItems.MISSINGNO.getKey()))
+        if (!fp.catchInfo().overrideMinigameWith().is(BuiltInRegistries.ITEM.getKey(ModItems.MISSINGNO)))
             this.itemBeingFished = new ItemStack(fp.catchInfo().overrideMinigameWith());
         else
             this.itemBeingFished = new ItemStack(fp.catchInfo().fish());
@@ -151,9 +152,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
 
         //tank texture change
-        ClientLevel level = Minecraft.getInstance().level;
-        ResourceKey<Level> dim = level.dimension();
-        Player player = Minecraft.getInstance().player;
+        ClientLevel world = Minecraft.getInstance().level;
+        ResourceKey<Level> dim = world.dimension();
+        var player = Minecraft.getInstance().player;
         if (player.getY() < 50 && dim.equals(Level.OVERWORLD))
             tankTexture = CAVE;
 
@@ -172,7 +173,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         //add every modifier from fp json which is registered
         for (ResourceLocation rl : fp.dif().modifiers())
         {
-            Optional<Supplier<AbstractMinigameModifier>> newModifier = level.registryAccess().registryOrThrow(Starcatcher.MINIGAME_MODIFIERS).getOptional(rl);
+            Optional<Supplier<AbstractMinigameModifier>> newModifier = world.registryAccess().registryOrThrow(Starcatcher.MINIGAME_MODIFIERS).getOptional(rl);
             newModifier.ifPresent(mod -> addModifier(mod.get()));
         }
 
@@ -183,7 +184,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             if (ModDataComponents.has(is, ModDataComponents.MINIGAME_MODIFIERS))
                 for (ResourceLocation rl : Objects.requireNonNull(ModDataComponents.get(is, ModDataComponents.MINIGAME_MODIFIERS)))
                 {
-                    Optional<Supplier<AbstractMinigameModifier>> newModifier = level.registryAccess().registryOrThrow(Starcatcher.MINIGAME_MODIFIERS).getOptional(rl);
+                    Optional<Supplier<AbstractMinigameModifier>> newModifier = world.registryAccess().registryOrThrow(Starcatcher.MINIGAME_MODIFIERS).getOptional(rl);
                     newModifier.ifPresent(mod -> addModifier(mod.get()));
                 }
 
@@ -252,152 +253,127 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTickNeo)
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta)
     {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTickNeo);
+        super.renderBackground(context, mouseX, mouseY, delta);
 
-        final float partialTick = Config.VANILLA_PARTIAL_TICK.get() ? partialTickNeo : PartialTickHelper.INSTANCE.getPartialTicks(minecraft.level);
+        final float partialTick = Config.VANILLA_PARTIAL_TICK.get() ? delta : PartialTickHelper.INSTANCE.getPartialTicks(minecraft.level);
 
-        PoseStack poseStack = guiGraphics.pose();
+        PoseStack matrices = context.pose();
         partial = partialTick;
 
-        poseStack.pushPose();
-        poseStack.translate(width >> 1, height >> 1, 0);
-        poseStack.scale(renderScale, renderScale, 1);
-        poseStack.translate( -width >> 1, -height >> 1, 0);
+        matrices.pushPose();
+        matrices.translate(width >> 1, height >> 1, 0);
+        matrices.scale(renderScale, renderScale, 1);
+        matrices.translate( -width >> 1, -height >> 1, 0);
 
         //render modifiers background
-        modifiers.forEach(modifier -> modifier.renderBackground(guiGraphics, partialTick, width, height));
+        modifiers.forEach(modifier -> modifier.renderBackground(context, partialTick, width, height));
 
-        if (treasureActive) renderTreasure(guiGraphics);
+        if (treasureActive) renderTreasure(context);
 
         //render tank background
-        guiGraphics.blit(tankTexture, width / 2 - 42 - 100, height / 2 - 48, 85, 97, 0, 0, 85, 97, 85, 97);
+        context.blit(tankTexture, width / 2 - 42 - 100, height / 2 - 48, 0, 0, 85, 97, 85, 97);
 
         //render wheel background
-        guiGraphics.blit(TEXTURE, width / 2 - 32, height / 2 - 32, 64, 64, 0, 192, 64, 64, 256, 256);
+        context.blit(TEXTURE, width / 2 - 32, height / 2 - 32, 0, 192, 64, 64, 256, 256);
 
         //render spacebar
-        guiGraphics.blit(TEXTURE, width / 2 - 16, height / 2 + 40, 32, 16, isHoldingKey ? 48 : 0, 112, 32, 16, 256, 256);
+        context.blit(TEXTURE, width / 2 - 16, height / 2 + 40, isHoldingKey ? 48 : 0, 112, 32, 16, 256, 256);
 
         //render all sweet spots
-        activeSweetSpots.forEach(ass -> renderSweetSpot(ass, guiGraphics, partialTick, poseStack));
+        activeSweetSpots.forEach(ass -> renderSweetSpot(ass, context, partialTick, matrices));
 
         //render wheel second layer
-        guiGraphics.blit(TEXTURE, width / 2 - 32, height / 2 - 32, 64, 64, 64, 192, 64, 64, 256, 256);
+        context.blit(TEXTURE, width / 2 - 32, height / 2 - 32, 64, 192, 64, 64, 256, 256);
 
         //render pointer
-        renderPointer(guiGraphics, poseStack, partialTick);
+        renderPointer(context, matrices, partialTick);
 
         //render kimbe marker
-        renderKimbeMarker(guiGraphics);
+        renderKimbeMarker(context);
 
         //silver thing on top
-        guiGraphics.blit(TEXTURE, width / 2 - 16, height / 2 - 16, 32, 32, 208, 208, 32, 32, 256, 256);
+        context.blit(TEXTURE, width / 2 - 16, height / 2 - 16, 208, 208, 32, 32, 256, 256);
 
         //fishing rod
-        guiGraphics.blit(TEXTURE, width / 2 - 32 - 70, height / 2 - 24 - 57, 64, 48, 192, 0, 64, 48, 256, 256);
+        context.blit(TEXTURE, width / 2 - 32 - 70, height / 2 - 24 - 57, 192, 0, 64, 48, 256, 256);
 
         //fishing line
-        guiGraphics.blit(
+        context.blit(
                 TEXTURE, width / 2 - 6 - 102, height / 2 - 56 - 18,
-                16, 112 - progressSmooth,
                 176, progressSmooth,
                 16, 112 - progressSmooth,
                 256, 256);
 
         //item being fished
-        guiGraphics.renderItem(itemBeingFished, width / 2 - 8 - 100, height / 2 - 8 + 35 - progressSmooth);
+        context.renderItem(itemBeingFished, width / 2 - 8 - 100, height / 2 - 8 + 35 - progressSmooth);
 
         //render sweet spots foreground
-        activeSweetSpots.forEach(sweetspot -> sweetspot.behaviour.renderForeground(guiGraphics, partialTick, width, height));
+        activeSweetSpots.forEach(sweetspot -> sweetspot.behaviour.renderForeground(context, partialTick, width, height));
 
         //render modifiers foreground
-        modifiers.forEach(modifier -> modifier.renderForeground(guiGraphics, partialTick, width, height));
+        modifiers.forEach(modifier -> modifier.renderForeground(context, partialTick, width, height));
 
         //render particles
-        hitParticles.forEach(p -> p.render(guiGraphics, width, height));
+        hitParticles.forEach(p -> p.render(context, width, height));
 
-        poseStack.popPose();
+        matrices.popPose();
     }
 
-    public void renderSweetSpot(ActiveSweetSpot ass, GuiGraphics guiGraphics, float partialTick, PoseStack poseStack)
+    public void renderSweetSpot(ActiveSweetSpot ass, GuiGraphics context, float partialTick, PoseStack matrices)
     {
         float centerX = width / 2f;
         float centerY = height / 2f;
 
-        poseStack.pushPose();
+        matrices.pushPose();
 
-        poseStack.translate(centerX, centerY, 0);
+        matrices.translate(centerX, centerY, 0);
 
-        poseStack.rotateAround(Axis.ZP.rotationDegrees(ass.pos + partialTick * ass.movingRate), 0, 0, 0);
+        matrices.mulPose(Axis.ZP.rotationDegrees(ass.pos + partialTick * ass.movingRate));
 
         boolean isDisabled = modifiers.stream().anyMatch(mod -> mod.disableSweetSpotRendering(ass));
         if (!isDisabled)
-            ass.behaviour.render(guiGraphics, poseStack, partialTick);
+            ass.behaviour.render(context, matrices, partialTick);
 
-        modifiers.forEach(mod -> mod.renderOnSweetSpot(guiGraphics, poseStack, ass, partialTick));
+        modifiers.forEach(mod -> mod.renderOnSweetSpot(context, matrices, ass, partialTick));
 
-        poseStack.popPose();
+        matrices.popPose();
     }
 
-    public void renderTreasure(GuiGraphics guiGraphics)
+    public void renderTreasure(GuiGraphics context)
     {
         //treasure bar
-        guiGraphics.blit(
+        context.blit(
                 TEXTURE, width / 2 - 158, height / 2 - 42 + (int) (64 - (64f * treasureProgressSmooth) / 100),
-                5, 64 * treasureProgressSmooth / 100,
-                141, 6 + 64 - (float) (64 * treasureProgressSmooth) / 100,
+                141, (int) (6 + 64 - (float) (64 * treasureProgressSmooth) / 100),
                 5, 64 * treasureProgressSmooth / 100,
                 256, 256);
 
         //treasure chest
-        guiGraphics.blit(TEXTURE, width / 2 - 16 - 155, height / 2 - 48, 32, 96, 96, 0, 32, 96, 256, 256);
+        context.blit(TEXTURE, width / 2 - 16 - 155, height / 2 - 48, 96, 0, 32, 96, 256, 256);
 
         //render treasure on top of bar
-        guiGraphics.renderItem(treasureIS, width / 2 - 163, ((int) ((float) height / 2 - (64f * treasureProgressSmooth) / 100) + 15));
-
-        //todo consider if i want tackle skins to change particle color like this
-//        int color = Tooltips.hueToRGBInt(Tooltips.hue);
-//        if (tackleSkin.is(ModItems.PEARL_BOBBER_SMITHING_TEMPLATE))
-//            RenderSystem.setShaderColor(
-//                    (float) FastColor.ARGB32.red(color) / 255,
-//                    (float) FastColor.ARGB32.green(color) / 255,
-//                    (float) FastColor.ARGB32.blue(color) / 255,
-//                    1);
-//
-//        if (tackleSkin.is(ModItems.COLORFUL_BOBBER_SMITHING_TEMPLATE))
-//            color = ModDataComponents.get(tackleSkin, ModDataComponents.BOBBER_COLOR).getColorAsInt();
-//
-//        if (tackleSkin.is(ModItems.COLORFUL_BOBBER_SMITHING_TEMPLATE))
-//            RenderSystem.setShaderColor(
-//                    (float) FastColor.ARGB32.red(color) / 255,
-//                    (float) FastColor.ARGB32.green(color) / 255,
-//                    (float) FastColor.ARGB32.blue(color) / 255,
-//                    1);
+        context.renderItem(treasureIS, width / 2 - 163, ((int) ((float) height / 2 - (64f * treasureProgressSmooth) / 100) + 15));
 
         //outline when treasure complete
         if (treasureProgress > 99)
-            guiGraphics.blit(
+            context.blit(
                     TEXTURE, width / 2 - 16 - 155, height / 2 - 48,
-                    32, 96, 64, 0, 32, 96, 256, 256);
-
-        //todo related to above
-//        if (tackleSkin.is(ModItems.COLORFUL_BOBBER_SMITHING_TEMPLATE) || tackleSkin.is(ModItems.PEARL_BOBBER_SMITHING_TEMPLATE))
-//            RenderSystem.setShaderColor(1, 1, 1, 1);
+                    64, 0, 32, 96, 256, 256);
     }
 
-    public void renderKimbeMarker(GuiGraphics guiGraphics)
+    public void renderKimbeMarker(GuiGraphics context)
     {
-        PoseStack poseStack = guiGraphics.pose();
-        poseStack.pushPose();
+        PoseStack matrices = context.pose();
+        matrices.pushPose();
 
         float centerX = width / 2f;
         float centerY = height / 2f;
 
-        poseStack.translate(centerX, centerY, 0);
-        poseStack.mulPose(new Quaternionf().rotateZ((float) Math.toRadians(kimbeMarkerPos)));
-        poseStack.translate(-centerX, -centerY, 0);
+        matrices.translate(centerX, centerY, 0);
+        matrices.mulPose(new Quaternionf().rotateZ((float) Math.toRadians(kimbeMarkerPos)));
+        matrices.translate(-centerX, -centerY, 0);
 
         RenderSystem.setShaderColor(
                 (float) U.intToRed(kimbeMarkerColor) / 255,
@@ -406,52 +382,52 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                 kimbeMarkerAlpha);
         RenderSystem.enableBlend();
 
-        guiGraphics.blit(
+        context.blit(
                 TEXTURE, width / 2 - 32, height / 2 - 32 - 16,
-                64, 64, 128, 128, 64, 64, 256, 256);
+                128, 128, 64, 64, 256, 256);
 
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
 
-        poseStack.popPose();
+        matrices.popPose();
     }
 
-    public void renderPointer(GuiGraphics guiGraphics, PoseStack poseStack, float partialTick)
+    public void renderPointer(GuiGraphics context, PoseStack matrices, float partialTick)
     {
-        poseStack.pushPose();
+        matrices.pushPose();
 
         float centerX = width / 2f;
         float centerY = height / 2f;
 
-        poseStack.translate(centerX, centerY, 0);
+        matrices.translate(centerX, centerY, 0);
 
-        poseStack.mulPose(Axis.ZP.rotationDegrees(pointerPos + ((pointerSpeed * partialTick) * currentRotation)));
+        matrices.mulPose(Axis.ZP.rotationDegrees(pointerPos + ((pointerSpeed * partialTick) * currentRotation)));
 
-        poseStack.translate(0, -16, 0);
+        matrices.translate(0, -16, 0);
 
         boolean isDisabled = modifiers.stream().anyMatch(AbstractMinigameModifier::disablePointerRendering);
         if (!isDisabled)
-            renderPoseCentered(guiGraphics, TEXTURE, 64, 64, 128, 192, 256);
+            renderPoseCentered(context, TEXTURE, 64, 64, 128, 192, 256);
 
-        poseStack.translate(0, 16, 0);
+        matrices.translate(0, 16, 0);
 
-        modifiers.forEach(mod -> mod.renderOnPointer(guiGraphics, poseStack, partialTick));
+        modifiers.forEach(mod -> mod.renderOnPointer(context, matrices, partialTick));
 
-        poseStack.popPose();
+        matrices.popPose();
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int keyModifiers)
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers)
     {
-        if (keyCode == ModKeymappings.MINIGAME_HIT.getKey().getValue())
+        if (keyCode == ModKeymappings.MINIGAME_HIT.getDefaultKey().getValue())
         {
             isHoldingKey = false;
             holdingTicks = 0;
         }
 
-        modifiers.forEach(mod -> mod.onKeyReleased(keyCode, scanCode, keyModifiers));
+        this.modifiers.forEach(mod -> mod.onKeyReleased(keyCode, scanCode, modifiers));
 
-        return super.keyReleased(keyCode, scanCode, keyModifiers);
+        return super.keyReleased(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -471,27 +447,26 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int keyModifiers)
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
         //closes when pressing E
-        InputConstants.Key mouseKey = InputConstants.getKey(keyCode, scanCode);
-        if (this.minecraft.options.keyInventory.isActiveAndMatches(mouseKey))
+        if (this.minecraft.options.keyInventory.matches(keyCode, scanCode))
         {
-            this.onClose();
+            this.close();
             return true;
         }
 
         //hit input
-        if (ModKeymappings.MINIGAME_HIT.isActiveAndMatches(mouseKey))
+        if (ModKeymappings.MINIGAME_HIT.matches(keyCode, scanCode))
         {
             if (!isHoldingKey) inputPressed();
 
             isHoldingKey = true;
         }
 
-        this.modifiers.forEach(mod -> mod.onKeyPress(keyCode, scanCode, keyModifiers));
+        this.modifiers.forEach(mod -> mod.onKeyPress(keyCode, scanCode, modifiers));
 
-        return super.keyPressed(keyCode, scanCode, keyModifiers);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     public void inputPressed()
@@ -503,7 +478,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         boolean hitSomething = false;
 
         Vec3 pos = Minecraft.getInstance().player.position();
-        ClientLevel level = Minecraft.getInstance().level;
+        ClientLevel world = Minecraft.getInstance().level;
 
         kimbeMarkerPos = getPointerPosPrecise();
 
@@ -536,7 +511,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             this.modifiers.forEach(AbstractMinigameModifier::onMiss);
 
             consecutiveHits = 0;
-            level.playLocalSound(pos.x, pos.y, pos.z, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 1, 1, false);
+            world.playSound(pos.x, pos.y, pos.z, SoundEvents.BLOCK_COMPARATOR_CLICK, SoundSource.BLOCKS, 1, 1, false);
             progress -= penalty;
         }
     }
@@ -612,7 +587,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
             if (progressSmooth < 0)
             {
-                this.onClose();
+                this.close();
             }
 
             if (progressSmooth > 75)
@@ -620,8 +595,8 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                 //if completed treasure minigame, or is a perfect catch with the mossy hook
                 boolean awardTreasure = treasureProgress > 100 || modifiers.stream().anyMatch(AbstractMinigameModifier::forceAwardTreasure);
 
-                PacketDistributor.sendToServer(new FishingCompletedPayload(tickCount, awardTreasure, perfectCatch, consecutiveHits));
-                this.onClose();
+                ClientPlayNetworking.send(new FishingCompletedPayload(tickCount, awardTreasure, perfectCatch, consecutiveHits));
+                this.close();
             }
         }
 
@@ -629,12 +604,12 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public void onClose()
+    public void close()
     {
         modifiers.forEach(AbstractMinigameModifier::onRemove);
 
-        PacketDistributor.sendToServer(new FishingCompletedPayload(-1, false, false, consecutiveHits));
-        this.minecraft.popGuiLayer();
+        ClientPlayNetworking.send(new FishingCompletedPayload(-1, false, false, consecutiveHits));
+        this.minecraft.setScreen(null);
     }
 
     public void addParticles(float posInDegrees, int count, int color)
@@ -644,33 +619,6 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         for (int i = 0; i < count; i++)
         {
-            //todo tackle skin particle stuff? do i want this? who knows
-
-//            if (tackleSkin.is(ModItems.PEARL_BOBBER_SMITHING_TEMPLATE))
-//            {
-//                hitParticles.add(new HitFakeParticle(
-//                        xPos, yPos, new Vector2d(U.r.nextFloat() * 2 - 1, U.r.nextFloat() * 2 - 1),
-//                        U.r.nextFloat(),
-//                        U.r.nextFloat(),
-//                        U.r.nextFloat(),
-//                        1
-//                ));
-//                continue;
-//            }
-
-//            if (tackleSkin.is(ModItems.COLORFUL_BOBBER_SMITHING_TEMPLATE))
-//            {
-//                ColorfulSmithingTemplate.BobberColor bobberColor = ModDataComponents.get(tackleSkin, ModDataComponents.BOBBER_COLOR);
-//                hitParticles.add(new HitFakeParticle(
-//                        xPos, yPos, new Vector2d(U.r.nextFloat() * 2 - 1, U.r.nextFloat() * 2 - 1),
-//                        bobberColor.r(),
-//                        bobberColor.g(),
-//                        bobberColor.b(),
-//                        1
-//                ));
-//                continue;
-//            }
-
             hitParticles.add(
                     new HitFakeParticle(
                             xPos,
@@ -687,18 +635,18 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     /**
      * Renders a texture centered to the top left corner, to be moved with poseStack
      */
-    public static void renderPoseCentered(GuiGraphics guiGraphics, ResourceLocation texture, int spriteSize)
+    public static void renderPoseCentered(GuiGraphics context, ResourceLocation texture, int spriteSize)
     {
-        guiGraphics.blit(
+        context.blit(
                 texture, -spriteSize >> 1, -spriteSize >> 1,
-                spriteSize, spriteSize, 0, 0, spriteSize, spriteSize, spriteSize, spriteSize);
+                0, 0, spriteSize, spriteSize, spriteSize, spriteSize);
     }
 
-    public static void renderPoseCentered(GuiGraphics guiGraphics, ResourceLocation texture, int spriteWidth, int spriteHeight, int uOffset, int vOffset, int textureSize)
+    public static void renderPoseCentered(GuiGraphics context, ResourceLocation texture, int spriteWidth, int spriteHeight, int uOffset, int vOffset, int textureSize)
     {
-        guiGraphics.blit(
+        context.blit(
                 texture, -spriteWidth >> 1, -spriteHeight >> 1,
-                spriteWidth, spriteHeight, uOffset, vOffset, spriteWidth, spriteHeight, textureSize, textureSize);
+                uOffset, vOffset, spriteWidth, spriteHeight, textureSize, textureSize);
     }
 
 
@@ -709,7 +657,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public static boolean hasDistantHorizons()
     {
-        return ModList.get().isLoaded("distanthorizons");
+        return FabricLoader.getInstance().isModLoaded("distanthorizons");
     }
 
     public boolean isSettingsScreen()
@@ -728,7 +676,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public boolean isPauseScreen()
+    public boolean shouldPause()
     {
         return false;
     }

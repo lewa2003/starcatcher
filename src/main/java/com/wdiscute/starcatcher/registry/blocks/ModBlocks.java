@@ -1,51 +1,46 @@
 package com.wdiscute.starcatcher.registry.blocks;
 
-import com.wdiscute.starcatcher.registry.ModItems;
 import com.wdiscute.starcatcher.Starcatcher;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-public interface ModBlocks
-{
-    DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Starcatcher.MOD_ID);
+public class ModBlocks {
 
-    DeferredBlock<Block> TROPHY_GOLD = registerBlock("trophy_gold", TrophyBlock::new);
-    DeferredBlock<Block> TROPHY_SILVER = registerBlock("trophy_silver", TrophyBlock::new);
-    DeferredBlock<Block> TROPHY_BRONZE = registerBlock("trophy_bronze", TrophyBlock::new);
+    // Trophy blocks
+    public static final Block TROPHY_GOLD = registerBlock("trophy_gold", TrophyBlock::new);
+    public static final Block TROPHY_SILVER = registerBlock("trophy_silver", TrophyBlock::new);
+    public static final Block TROPHY_BRONZE = registerBlock("trophy_bronze", TrophyBlock::new);
 
-    DeferredBlock<Block> STAND = registerStand("tournament_stand", StandBlock::new);
+    // Stand block
+    public static final Block STAND = registerStand("tournament_stand", StandBlock::new);
 
-
-
-
-    private static <T extends Block> DeferredBlock<T> registerStand(String name, Supplier<T> block)
-    {
-        DeferredBlock<T> toReturn = BLOCKS.register(name, block);
-
-        ModItems.BLOCKITEMS_REGISTRY.register(name, () -> new StandBlockItem(toReturn.get()));
-        return toReturn;
+    // Helper methods for registration
+    private static <T extends Block> T registerStand(String name, Supplier<T> block) {
+        T b = block.get();
+        Registry.register(BuiltInRegistries.BLOCK, Starcatcher.id(name), b);
+        Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(name), new StandBlockItem(b));
+        return b;
     }
 
-    private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block)
-    {
-        DeferredBlock<T> toReturn = BLOCKS.register(name, block);
-        registerBlockItem(name, toReturn);
-        return toReturn;
+    private static <T extends Block> T registerBlock(String name, Supplier<T> block) {
+        T b = block.get();
+        Registry.register(BuiltInRegistries.BLOCK, Starcatcher.id(name), b);
+        registerBlockItem(name, b);
+        return b;
     }
 
-    private static <T extends Block> void registerBlockItem(String name, DeferredBlock<T> block)
-    {
-        ModItems.ITEMS_REGISTRY.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+    private static void registerBlockItem(String name, Block block) {
+        Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(name),
+                new BlockItem(block, new Item.Properties()));
     }
 
-    static void register(IEventBus eventBus)
-    {
-        BLOCKS.register(eventBus);
+    public static void register() {
+        Starcatcher.LOGGER.info("Registering ModBlocks for " + Starcatcher.MOD_ID);
     }
 }

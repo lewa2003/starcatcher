@@ -3,8 +3,8 @@ package com.wdiscute.starcatcher.registry.custom.catchmodifiers;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bob.FishingBobEntity;
 import com.wdiscute.starcatcher.storage.FishProperties;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 

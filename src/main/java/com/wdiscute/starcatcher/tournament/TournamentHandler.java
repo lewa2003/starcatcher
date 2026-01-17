@@ -3,14 +3,13 @@ package com.wdiscute.starcatcher.tournament;
 import com.wdiscute.starcatcher.io.network.tournament.CBClearTournamentPayload;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.io.network.tournament.CBActiveTournamentUpdatePayload;
-import net.minecraft.network.chat.*;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.CommonColors;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,13 +40,13 @@ public class TournamentHandler
     public static void sendActiveTournamentUpdateToClient(ServerPlayer sp, Tournament tournament)
     {
         if (sp == null || tournament == null) return;
-        PacketDistributor.sendToPlayer(sp, CBActiveTournamentUpdatePayload.helper(sp, tournament));
+        ServerPlayNetworking.send(sp, CBActiveTournamentUpdatePayload.helper(sp, tournament));
     }
 
     public static void clearTournamentToClient(ServerPlayer sp)
     {
         if (sp == null) return;
-        PacketDistributor.sendToPlayer(sp, new CBClearTournamentPayload(":)"));
+        ServerPlayNetworking.send(sp, new CBClearTournamentPayload(":)"));
     }
 
     public static void startTournament(Player playerWhoStartedTheTournament, Tournament tournament)
@@ -65,7 +64,7 @@ public class TournamentHandler
             if (player != null)
             {
                 player.sendSystemMessage(Component.literal(tournament.name).append(Component.translatable("gui.starcatcher.tournament.started")));
-                player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab").withColor(CommonColors.LIGHT_GRAY));
+                player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab").withStyle(ChatFormatting.GRAY));
             }
         }
     }
@@ -111,9 +110,8 @@ public class TournamentHandler
         }
     }
 
-    public static void tick(ServerTickEvent.Post event)
+    public static void tick(MinecraftServer server)
     {
-        MinecraftServer server = event.getServer();
         long levelTicks = server.getTickCount();
         if (levelTicks % 20 != 0) return;
 
@@ -139,7 +137,7 @@ public class TournamentHandler
                 String winnerString = "???";
 
                 if (winner != null)
-                    winnerString = server.getProfileCache().get(winner).get().getName();
+                    winnerString = server.getProfileCache().get(winner).map(p -> p.getName()).orElse("???");
 
                 for (var playerScore : t.playerScores)
                 {

@@ -2,27 +2,35 @@ package com.wdiscute.starcatcher.compat;
 
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.storage.FishProperties.WorldRestrictions.Seasons;
-import net.dries007.tfc.util.calendar.Calendars;
-import net.dries007.tfc.util.calendar.Month;
-import net.dries007.tfc.util.calendar.Season;
 import net.minecraft.world.level.Level;
+// TODO: Re-enable when TerraFirmaCraft Fabric API is available
+// import net.dries007.tfc.util.calendar.Calendars;
+// import net.dries007.tfc.util.calendar.Month;
+// import net.dries007.tfc.util.calendar.Season;
 
 public class TerraFirmaCraftSeasonsCompat
 {
 
-    public static boolean canCatch(FishProperties fp, Level level)
+    public static boolean canCatch(FishProperties fp, Level world)
     {
+        // TODO: Implement when TFC Fabric is available
+        return true;
+        /*
         if (!fp.wr().seasons().contains(Seasons.ALL))
         {
-            return fp.wr().seasons().contains(getSeason(level)) || fp.wr().seasons().contains(getSubSeason(level));
+            return fp.wr().seasons().contains(getSeason(world)) || fp.wr().seasons().contains(getSubSeason(world));
         }
         return true;
+        */
     }
 
-    public static Seasons getSeason(Level level)
+    public static Seasons getSeason(Level world)
     {
+        // TODO: Implement when TFC Fabric is available
+        return Seasons.ALL;
+        /*
         Season season;
-        if (level.isClientSide)
+        if (world.isClientSide)
             season = Calendars.CLIENT.getAbsoluteCalendarMonthOfYear().getSeason();
         else
             season = Calendars.SERVER.getAbsoluteCalendarMonthOfYear().getSeason();
@@ -34,12 +42,16 @@ public class TerraFirmaCraftSeasonsCompat
             case FALL -> Seasons.AUTUMN;
             default -> Seasons.WINTER;
         };
+        */
     }
 
-    public static Seasons getSubSeason(Level level)
+    public static Seasons getSubSeason(Level world)
     {
+        // TODO: Implement when TFC Fabric is available
+        return Seasons.ALL;
+        /*
         Month month;
-        if (level.isClientSide)
+        if (world.isClientSide)
             month = Calendars.CLIENT.getAbsoluteCalendarMonthOfYear();
         else
             month = Calendars.SERVER.getAbsoluteCalendarMonthOfYear();
@@ -59,6 +71,7 @@ public class TerraFirmaCraftSeasonsCompat
             case NOVEMBER -> Seasons.LATE_AUTUMN;
             case DECEMBER -> Seasons.EARLY_WINTER;
         };
+        */
     }
 
 }

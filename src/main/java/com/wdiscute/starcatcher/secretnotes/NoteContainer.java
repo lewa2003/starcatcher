@@ -18,14 +18,14 @@ public class NoteContainer extends Item
     {
         super(new Properties().stacksTo(1));
         this.note = noteName;
-        this.turnsInto = ModItems.BROKEN_BOTTLE.get();
+        this.turnsInto = ModItems.BROKEN_BOTTLE;
     }
 
     public NoteContainer(Properties p, SecretNote.Note noteName)
     {
         super(p);
         this.note = noteName;
-        this.turnsInto = ModItems.BROKEN_BOTTLE.get();
+        this.turnsInto = ModItems.BROKEN_BOTTLE;
     }
 
     public NoteContainer(Properties p, Item turnsInto, SecretNote.Note noteName)
@@ -39,7 +39,7 @@ public class NoteContainer extends Item
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand)
     {
         //give note
-        ItemStack is = new ItemStack(ModItems.SECRET_NOTE.get());
+        ItemStack is = new ItemStack(ModItems.SECRET_NOTE);
         ModDataComponents.set(is, ModDataComponents.SECRET_NOTE, note);
         player.addItem(is);
 

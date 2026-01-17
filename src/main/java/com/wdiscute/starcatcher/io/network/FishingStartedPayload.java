@@ -3,40 +3,39 @@ package com.wdiscute.starcatcher.io.network;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
-import io.netty.buffer.ByteBuf;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record FishingStartedPayload(FishProperties fp, ItemStack rod) implements CustomPacketPayload {
 
-    public static final Type<FishingStartedPayload> TYPE = new Type<>(Starcatcher.rl("fishing_started"));
+    public static final CustomPacketPayload.Type<FishingStartedPayload> ID = new CustomPacketPayload.Type<>(Starcatcher.id("fishing_started"));
 
-    public static final StreamCodec<ByteBuf, FishingStartedPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.fromCodec(FishProperties.CODEC),
+    public static final StreamCodec<RegistryFriendlyByteBuf, FishingStartedPayload> CODEC = StreamCodec.composite(
+            FishProperties.STREAM_CODEC,
             FishingStartedPayload::fp,
-            ByteBufCodecs.fromCodec(ItemStack.CODEC),
+            ItemStack.STREAM_CODEC,
             FishingStartedPayload::rod,
             FishingStartedPayload::new
     );
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return ID;
     }
 
-
-    public void handle(IPayloadContext context) {
-        context.enqueueWork(()-> client(this, context));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    public static void client(FishingStartedPayload data, IPayloadContext context) {
-        Minecraft.getInstance().setScreen(new FishingMinigameScreen(data.fp(), data.rod()));
+    @Environment(EnvType.CLIENT)
+    public static class ClientHandler implements ClientPlayNetworking.PlayPayloadHandler<FishingStartedPayload> {
+        @Override
+        public void receive(FishingStartedPayload payload, ClientPlayNetworking.Context context) {
+            context.client().execute(() -> {
+                Minecraft.getInstance().setScreen(new FishingMinigameScreen(payload.fp(), payload.rod()));
+            });
+        }
     }
 }

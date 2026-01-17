@@ -11,8 +11,8 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -321,17 +321,17 @@ public class FishingPropertiesRegistry
             COMPAT_KEYS.add(key);
     }
 
-    public static void registerConditions(BiConsumer<ResourceKey<?>, ICondition> consumer)
+    public static void registerConditions(BiConsumer<ResourceKey<?>, ResourceCondition> consumer)
     {
         for (ResourceKey<FishProperties> compatKey : COMPAT_KEYS)
         {
             //fix for hybrid aquatic as their modid is hybrid_aquatic but items use hybrid-aquatic
             if(compatKey.location().getNamespace().equals("hybrid-aquatic"))
             {
-                consumer.accept(compatKey, new ModLoadedCondition("hybrid_aquatic"));
+                consumer.accept(compatKey, ResourceConditions.allModsLoaded("hybrid_aquatic"));
                 continue;
             }
-            consumer.accept(compatKey, new ModLoadedCondition(compatKey.location().getNamespace()));
+            consumer.accept(compatKey, ResourceConditions.allModsLoaded(compatKey.location().getNamespace()));
         }
     }
 

@@ -3,12 +3,11 @@ package com.wdiscute.starcatcher.tournament;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.io.SingleStackContainer;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.StringRepresentable;
 
 import java.util.List;
 
@@ -34,7 +33,7 @@ public class TournamentSettings
         {
             for (SingleStackContainer ssc : entryCost)
             {
-                if (!player.getInventory().hasAnyMatching(is -> is.is(ssc.stack().getItem()) && is.getCount() >= ssc.stack().getCount()))
+                if (!player.getInventory().containsAny(is -> is.isOf(ssc.stack().getItem()) && is.getCount() >= ssc.stack().getCount()))
                     canSignup = false;
             }
         }
@@ -85,7 +84,10 @@ public class TournamentSettings
         }
 
         public static final Codec<Scoring> CODEC = StringRepresentable.fromEnum(Scoring::values);
-        public static final StreamCodec<RegistryFriendlyByteBuf, Scoring> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Scoring.class);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Scoring> STREAM_CODEC = StreamCodec.of(
+                (buf, value) -> buf.writeEnumConstant(value),
+                buf -> buf.readEnumConstant(Scoring.class)
+        );
         private final String key;
 
         @Override

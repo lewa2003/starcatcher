@@ -1,10 +1,10 @@
 package com.wdiscute.starcatcher.registry.custom.sweetspotbehaviour;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 public abstract class AbstractSweetSpotBehaviour
 {
@@ -40,11 +40,11 @@ public abstract class AbstractSweetSpotBehaviour
     {
     }
 
-    public void renderForeground(GuiGraphics guiGraphics, float partialTick, int width, int height)
+    public void renderForeground(GuiGraphics context, float partialTick, int width, int height)
     {
     }
 
-    public void render(GuiGraphics guiGraphics, PoseStack poseStack, float partialTick)
+    public void render(GuiGraphics context, PoseStack matrices, float partialTick)
     {
         if (ass.removed) return;
 
@@ -55,7 +55,7 @@ public abstract class AbstractSweetSpotBehaviour
         RenderSystem.enableBlend();
 
         // Renders the sprite centered to the top-left corner of the screen, to be moved with poseStack
-        FishingMinigameScreen.renderPoseCentered(guiGraphics, ass.texture, 96);
+        FishingMinigameScreen.renderPoseCentered(context, ass.texture, 96);
 
         RenderSystem.disableBlend();
         RenderSystem.setShaderColor(1, 1, 1, 1);

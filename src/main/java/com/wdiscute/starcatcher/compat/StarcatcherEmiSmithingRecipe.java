@@ -15,13 +15,12 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
 import java.util.List;
@@ -52,9 +51,9 @@ public class StarcatcherEmiSmithingRecipe implements EmiRecipe
         this.template = EmiIngredient.of(Ingredient.of(item));
         this.input = EmiIngredient.of(Ingredient.of(StarcatcherTags.RODS));
 
-        ItemStack is = ModItems.ROD.get().getDefaultInstance();
+        ItemStack is = new ItemStack(ModItems.ROD);
 
-        ResourceLocation wadd = ModDataComponents.get(item.getDefaultInstance(), ModDataComponents.TACKLE_SKIN);
+        ResourceLocation wadd = ModDataComponents.get(new ItemStack(item), ModDataComponents.TACKLE_SKIN);
 
         ModDataComponents.set(is, ModDataComponents.TACKLE_SKIN, wadd);
         isNetheriteUpgrade = false;

@@ -1,15 +1,14 @@
 package com.wdiscute.starcatcher.bob;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.StarcatcherTags;
 import com.wdiscute.starcatcher.registry.ModItems;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.io.ModDataAttachments;
 import com.wdiscute.starcatcher.io.ModDataComponents;
 import com.wdiscute.starcatcher.registry.custom.tackleskin.AbstractTackleSkin;
-import net.dries007.tfc.client.overworld.Star;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -22,10 +21,11 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 import java.util.Optional;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 import static java.lang.Float.NaN;
 
@@ -46,7 +46,7 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
     }
 
     @Override
-    public void render(FishingBobEntity fishingBobEntity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight)
+    public void render(FishingBobEntity fishingBobEntity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light)
     {
         poseStack.pushPose();
         poseStack.translate(0.0F, 1.5F, 0.0F);
@@ -58,7 +58,7 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         //render tackle based on tackle skin, defaults to BaseTackleSkin
         ResourceLocation tackleRl = ModDataAttachments.get(fishingBobEntity, ModDataAttachments.TACKLE_SKIN);
         Optional<Supplier<AbstractTackleSkin>> optional = fishingBobEntity.level().registryAccess().registryOrThrow(Starcatcher.TACKLE_SKIN).getOptional(tackleRl);
-        optional.ifPresent(supplier -> supplier.get().renderTackle(context, fishingBobEntity, entityYaw, partialTicks, poseStack, buffer, packedLight));
+        optional.ifPresent(supplier -> supplier.get().renderTackle(context, fishingBobEntity, entityYaw, partialTicks, poseStack, bufferSource, light));
         poseStack.popPose();
 
 
@@ -73,27 +73,26 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
             float f2 = (float) (vec3.x - vec31.x);
             float f3 = (float) (vec3.y - vec31.y);
             float f4 = (float) (vec3.z - vec31.z);
-            VertexConsumer vertexconsumer1 = buffer.getBuffer(RenderType.lineStrip());
-            PoseStack.Pose posestack$pose1 = poseStack.last();
+            VertexConsumer vertexconsumer1 = bufferSource.getBuffer(RenderType.lineStrip());
+            PoseStack.Pose pose = poseStack.last();
 
             for (int j = 0; j <= 16; j++)
             {
-                stringVertex(0xff000000, f2, f3, f4, vertexconsumer1, posestack$pose1, fraction(j, 16), fraction(j + 1, 16));
+                stringVertex(0xff000000, f2, f3, f4, vertexconsumer1, pose, fraction(j, 16), fraction(j + 1, 16));
             }
 
             //PLEASE FOR THE LOVE OF GOD DONT REMOVE THIS LINE JUST DONT PLEASE THIS TOOK TOO FUCKING LONG DONT YOU DARE TOUCH IT
-            vertexconsumer1.addVertex(NaN, NaN, NaN).setColor(0).setNormal(posestack$pose1, 0, 0, 0);
+            vertexconsumer1.addVertex(NaN, NaN, NaN).setColor(0).setNormal(pose, 0, 0, 0);
 
             poseStack.popPose();
-            super.render(fishingBobEntity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+            super.render(fishingBobEntity, entityYaw, partialTicks, poseStack, bufferSource, light);
 
         }
 
 
     }
 
-    private static void stringVertex(int color, float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction
-    )
+    private static void stringVertex(int color, float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction)
     {
         if (color == 0xffff9999) color = -16777216;
 
@@ -107,7 +106,7 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         f3 /= f6;
         f4 /= f6;
         f5 /= f6;
-        consumer.addVertex(pose, f, f1, f2).setColor(color).setNormal(pose, f3, f4, f5);
+        consumer.addVertex(pose.pose(), f, f1, f2).setColor(color).setNormal(pose, f3, f4, f5);
     }
 
     private static float fraction(int numerator, int denominator)
@@ -115,7 +114,7 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         return (float) numerator / (float) denominator;
     }
 
-    private Vec3 getPlayerHandPos(Player player, float p_340872_, float partialTick)
+    private Vec3 getPlayerHandPos(Player player, float swingProgress, float partialTick)
     {
         int i = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         ItemStack itemstack = player.getMainHandItem();
@@ -129,11 +128,11 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
             double d4 = 960.0 / (double) this.entityRenderDispatcher.options.fov().get().intValue();
             Vec3 vec3 = this.entityRenderDispatcher
                     .camera
-                    .getNearPlane()
-                    .getPointOnPlane((float) i * 0.525F, -0.1F)
-                    .scale(d4)
-                    .yRot(p_340872_ * 0.5F)
-                    .xRot(-p_340872_ * 0.7F);
+                    .getEntity() != null ?
+                    new Vec3((float) i * 0.525F * d4, -0.1F * d4, 0)
+                            .yRot(swingProgress * 0.5F)
+                            .xRot(-swingProgress * 0.7F)
+                    : Vec3.ZERO;
             return player.getEyePosition(partialTick).add(vec3);
         }
         else

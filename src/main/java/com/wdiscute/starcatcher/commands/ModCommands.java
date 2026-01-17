@@ -14,16 +14,19 @@ import com.wdiscute.starcatcher.registry.custom.catchmodifiers.AbstractCatchModi
 import com.wdiscute.starcatcher.registry.custom.minigamemodifiers.AbstractMinigameModifier;
 import com.wdiscute.starcatcher.registry.custom.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.storage.FishProperties;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Holder;
+
+import com.mojang.brigadier.context.CommandContext;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,36 +35,41 @@ import java.util.function.Supplier;
 
 public class ModCommands
 {
+    @SuppressWarnings("unchecked")
+    private static <T> ResourceKey<T> getKey(CommandContext<CommandSourceStack> context, String name) {
+        return (ResourceKey<T>) context.getArgument(name, ResourceKey.class);
+    }
+
     private static final DynamicCommandExceptionType ERROR_ROD = new DynamicCommandExceptionType(
-            o -> Component.translatableEscape("commands.starcatcher.rod_not_found", o)
+            o -> Component.translatableWithFallback("commands.starcatcher.rod_not_found", "Rod not found: %s", o)
     );
 
     private static final DynamicCommandExceptionType ERROR_EMPTY = new DynamicCommandExceptionType(
-            o -> Component.translatableEscape("commands.starcatcher.rod_not_found", o)
+            o -> Component.translatableWithFallback("commands.starcatcher.rod_not_found", "Rod not found: %s", o)
     );
 
     private static final DynamicCommandExceptionType ERROR_FISH_ENTRY_INVALID = new DynamicCommandExceptionType(
-            o -> Component.translatableEscape("commands.starcatcher.fish_entry_not_found", o)
+            o -> Component.translatableWithFallback("commands.starcatcher.fish_entry_not_found", "Fish entry not found: %s", o)
     );
 
     private static final DynamicCommandExceptionType ERROR_MODIFIER_INVALID = new DynamicCommandExceptionType(
-            o -> Component.translatableEscape("commands.starcatcher.modifier_not_found", o)
+            o -> Component.translatableWithFallback("commands.starcatcher.modifier_not_found", "Modifier not found: %s", o)
     );
 
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context)
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess)
     {
         dispatcher.register(Commands.literal("starcatcher")
-                .requires(sourceStack -> sourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
 
 
                 //starcatcher simulate_fish starcatcher:aurora
                 .then(Commands.literal("simulate_fish")
-                        .then(Commands.argument("fish_entry", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY))
+                        .then(Commands.argument("fish_entry", ResourceKeyArgument.key(Starcatcher.FISH_REGISTRY))
                                 .executes(c ->
                                         startMinigame(
-                                                c.getSource().getPlayerOrException(),
-                                                ResourceArgument.getResource(c, "fish_entry", Starcatcher.FISH_REGISTRY).unwrap().left().get()
+                                                c.getSource().getPlayer(),
+                                                getKey(c, "fish_entry")
                                         )
                                 )
                         )
@@ -70,33 +78,33 @@ public class ModCommands
 
                 //starcatcher add_modifier starcatcher:freeze_on_miss
                 .then(Commands.literal("add_minigame_modifier")
-                        .then(Commands.argument("modifier", ResourceArgument.resource(context, Starcatcher.MINIGAME_MODIFIERS))
+                        .then(Commands.argument("modifier", ResourceKeyArgument.key(Starcatcher.MINIGAME_MODIFIERS))
                                 .executes(c ->
                                         addMinigameModifier(
-                                                c.getSource().getPlayerOrException(),
-                                                ResourceArgument.getResource(c, "modifier", Starcatcher.MINIGAME_MODIFIERS).unwrap().left().get()
+                                                c.getSource().getPlayer(),
+                                                getKey(c, "modifier")
                                         )
                                 ))
                 )
 
                 //starcatcher add_modifier starcatcher:ignore_daytime_and_weather_restrictions
                 .then(Commands.literal("add_catch_modifier")
-                        .then(Commands.argument("modifier", ResourceArgument.resource(context, Starcatcher.CATCH_MODIFIERS))
+                        .then(Commands.argument("modifier", ResourceKeyArgument.key(Starcatcher.CATCH_MODIFIERS))
                                 .executes(c ->
                                         addCatchModifier(
-                                                c.getSource().getPlayerOrException(),
-                                                ResourceArgument.getResource(c, "modifier", Starcatcher.CATCH_MODIFIERS).unwrap().left().get()
+                                                c.getSource().getPlayer(),
+                                                getKey(c, "modifier")
                                         )
                                 ))
                 )
 
                 //starcatcher add_tackle_skin starcatcher:ignore_daytime_and_weather_restrictions
                 .then(Commands.literal("add_tackle_skin")
-                        .then(Commands.argument("modifier", ResourceArgument.resource(context, Starcatcher.TACKLE_SKIN))
+                        .then(Commands.argument("modifier", ResourceKeyArgument.key(Starcatcher.TACKLE_SKIN))
                                 .executes(c ->
                                         addTackleSkin(
-                                                c.getSource().getPlayerOrException(),
-                                                ResourceArgument.getResource(c, "modifier", Starcatcher.TACKLE_SKIN).unwrap().left().get()
+                                                c.getSource().getPlayer(),
+                                                getKey(c, "modifier")
                                         )
                                 ))
                 )
@@ -105,7 +113,7 @@ public class ModCommands
                 .then(Commands.literal("remove_minigame_modifier")
                         .executes(c ->
                                 removeMinigameModifier(
-                                        c.getSource().getPlayerOrException()
+                                        c.getSource().getPlayer()
                                 )
                         )
                 )
@@ -114,24 +122,24 @@ public class ModCommands
                 .then(Commands.literal("remove_catch_modifier")
                         .executes(c ->
                                 removeCatchModifier(
-                                        c.getSource().getPlayerOrException()
+                                        c.getSource().getPlayer()
                                 )
                         )
                 )
 
 
                 .then(Commands.literal("award_fish")
-                        .executes(c -> awardAllFish(c.getSource().getPlayerOrException()))
+                        .executes(c -> awardAllFish(c.getSource().getPlayer()))
                         // -> /starcatcher award_fish all
                         .then(Commands.literal("all")
                                 // -> /starcatcher award_fish all
-                                .executes(c -> awardAllFish(c.getSource().getPlayerOrException()))
+                                .executes(c -> awardAllFish(c.getSource().getPlayer()))
                                 // -> /starcatcher award_fish all 0 0 0
                                 .then(Commands.argument("ticks", IntegerArgumentType.integer())
                                         .then(Commands.argument("size", IntegerArgumentType.integer())
                                                 .then(Commands.argument("weight", IntegerArgumentType.integer())
                                                         .executes(c -> awardAllFish(
-                                                                        c.getSource().getPlayerOrException(),
+                                                                        c.getSource().getPlayer(),
                                                                         IntegerArgumentType.getInteger(c, "ticks"),
                                                                         IntegerArgumentType.getInteger(c, "size"),
                                                                         IntegerArgumentType.getInteger(c, "weight")
@@ -142,10 +150,10 @@ public class ModCommands
                                 )
                         )
                         // -> starcatcher award_fish starcatcher:aurora
-                        .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY))
+                        .then(Commands.argument("fish", ResourceKeyArgument.key(Starcatcher.FISH_REGISTRY))
                                 .executes(c -> awardFish(
-                                        c.getSource().getPlayerOrException(),
-                                        ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY).unwrap().left().get(),
+                                        c.getSource().getPlayer(),
+                                        getKey(c, "fish"),
                                         0, 0, 0
                                 ))
                                 // -> /starcatcher award_fish 123, 123, 132
@@ -153,8 +161,8 @@ public class ModCommands
                                         .then(Commands.argument("size", IntegerArgumentType.integer())
                                                 .then(Commands.argument("weight", IntegerArgumentType.integer())
                                                         .executes(c -> awardFish(
-                                                                        c.getSource().getPlayerOrException(),
-                                                                        ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY).key(),
+                                                                        c.getSource().getPlayer(),
+                                                                        getKey(c, "fish"),
                                                                         IntegerArgumentType.getInteger(c, "ticks"),
                                                                         IntegerArgumentType.getInteger(c, "size"),
                                                                         IntegerArgumentType.getInteger(c, "weight")
@@ -170,14 +178,14 @@ public class ModCommands
 
                 .then(Commands.literal("revoke_fish")
                         // -> /starcatcher revoke_fish
-                        .executes(c -> revokeAllFish(c.getSource().getPlayerOrException()))
+                        .executes(c -> revokeAllFish(c.getSource().getPlayer()))
                         // -> /starcatcher revoke_fish all
-                        .then(Commands.literal("all").executes(c -> revokeAllFish(c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("all").executes(c -> revokeAllFish(c.getSource().getPlayer())))
                         // -> starcatcher revoke_fish starcatcher:aurora
-                        .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY))
+                        .then(Commands.argument("fish", ResourceKeyArgument.key(Starcatcher.FISH_REGISTRY))
                                 .executes(c -> revokeFish(
-                                        c.getSource().getPlayerOrException(),
-                                        ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY).key()
+                                        c.getSource().getPlayer(),
+                                        getKey(c, "fish")
                                 ))
                         )
                 )
@@ -201,7 +209,7 @@ public class ModCommands
 
     private static int awardAllFish(ServerPlayer player, int ticks, int size, int weight)
     {
-        for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY))
+        for (FishProperties fp : player.serverLevel().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY))
             FishCaughtCounter.awardFishCaughtCounter(fp, player, ticks, size, weight, false, false);
 
         return 0;
@@ -209,7 +217,7 @@ public class ModCommands
 
     private static int awardAllFish(ServerPlayer player)
     {
-        for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY))
+        for (FishProperties fp : player.serverLevel().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY))
             FishCaughtCounter.awardFishCaughtCounter(fp, player, 0, 0, 0, false, false);
 
         return 0;
@@ -217,7 +225,7 @@ public class ModCommands
 
     private static int awardFish(ServerPlayer player, ResourceKey<FishProperties> fish, int ticks, int size, int weight) throws CommandSyntaxException
     {
-        Optional<FishProperties> optional = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY).getOptional(fish);
+        Optional<FishProperties> optional = player.serverLevel().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY).getOptional(fish);
         if (optional.isPresent())
             FishCaughtCounter.awardFishCaughtCounter(optional.get(), player, ticks, size, weight, false, false);
         else
@@ -301,11 +309,11 @@ public class ModCommands
     {
         if (!player.getMainHandItem().is(StarcatcherTags.RODS)) throw ERROR_ROD.create(null);
 
-        Optional<FishProperties> optional = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY).getOptional(fish);
+        Optional<FishProperties> optional = player.serverLevel().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY).getOptional(fish);
 
         if (optional.isPresent())
         {
-            PacketDistributor.sendToPlayer(player, new FishingStartedPayload(optional.get(), player.getMainHandItem()));
+            ServerPlayNetworking.send(player, new FishingStartedPayload(optional.get(), player.getMainHandItem()));
             return 1;
         }
         else

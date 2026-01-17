@@ -13,12 +13,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.server.level.ServerPlayer;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 public record FishCaughtCounter(
@@ -80,7 +80,7 @@ public record FishCaughtCounter(
         return new FishCaughtCounter(this.count, this.fastestTicks, this.averageTicks, this.size, this.weight, this.caughtGolden, perfectCatch, false);
     }
 
-    @Nonnull
+    @NotNull
     public static FishCaughtCounter create(int ticks, int size, int weight, boolean perfectCatch)
     {
         return new FishCaughtCounter(1, ticks, (float) ticks, size, weight, false, perfectCatch, true);
@@ -113,7 +113,7 @@ public record FishCaughtCounter(
     public static void awardFishCaughtCounter(FishProperties fpCaught, Player player, int ticks, int size, int weight, boolean perfectCatch, boolean awardToTeam)
     {
         //ftb teams compat to share fishes caught to team, does not share size and weight
-        if (ModList.get().isLoaded("ftbteams") && awardToTeam && Config.ENABLE_FTB_TEAM_SHARING.get())
+        if (FabricLoader.getInstance().isModLoaded("ftbteams") && awardToTeam && Config.ENABLE_FTB_TEAM_SHARING.get())
         {
             FTBTeamsCompat.awardToTeam(player, fpCaught);
             return;
@@ -134,7 +134,7 @@ public record FishCaughtCounter(
 
         //send packet to client to display message above exp bar and fish caught toast, unless it alwaysSpawnEntity() (where sw and caught doesn't make sense)
         if (!fpCaught.catchInfo().alwaysSpawnEntity())
-            PacketDistributor.sendToPlayer(((ServerPlayer) player), new FishCaughtPayload(fpCaught, newFish, size, weight));
+            ServerPlayNetworking.send(((ServerPlayer) player), new FishCaughtPayload(fpCaught, newFish, size, weight));
 
         FishingGuideAttachment.setFishesCaught(player, fishesCaught);
     }

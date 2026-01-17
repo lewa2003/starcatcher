@@ -4,34 +4,37 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.ModSounds;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
-public class KingTackleSkin extends AbstractTackleSkin
-{
+public class KingTackleSkin extends AbstractTackleSkin {
+
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.id("king"), "main");
+
     @Override
-    public ModelLayerLocation getLayerLocation()
-    {
-        return new ModelLayerLocation(Starcatcher.rl("base"), "main");
+    public ModelLayerLocation getLayerLocation() {
+        return LAYER_LOCATION;
     }
 
     @Override
-    public ResourceLocation getTexture()
-    {
-        return Starcatcher.rl("textures/entity/tackle/base.png");
+    public ResourceLocation getTexture() {
+        return Starcatcher.id("textures/entity/tackle/king.png");
     }
 
-    public static LayerDefinition createBodyLayer()
-    {
-        MeshDefinition meshdefinition = new MeshDefinition();
-        PartDefinition partdefinition = meshdefinition.getRoot();
+    public static LayerDefinition createBodyLayer() {
+        MeshDefinition meshDefinition = new MeshDefinition();
+        PartDefinition partDefinition = meshDefinition.getRoot();
 
-        partdefinition.addOrReplaceChild(
-                "root", CubeListBuilder.create().texOffs(0, 8).addBox(-2.0F, -3.0F, -2.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
+        partDefinition.addOrReplaceChild(
+                "root", CubeListBuilder.create()
+                        .texOffs(0, 8).addBox(-2.0F, -3.0F, -2.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
                         .texOffs(10, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
                         .texOffs(10, 19).addBox(-1.0F, 1.0F, 0.0F, 2.0F, 3.0F, 0.0F, new CubeDeformation(0.0F))
                         .texOffs(6, 18).addBox(0.0F, 1.0F, -1.0F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F))
@@ -44,28 +47,25 @@ public class KingTackleSkin extends AbstractTackleSkin
                         .texOffs(4, 24).addBox(-1.0F, -1.5F, 2.0F, 2.0F, 0.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F, 0.0F, 3.1416F, 0.0F));
 
-        return LayerDefinition.create(meshdefinition, 32, 32);
+        return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
     @Override
-    public void onMissed(Player player)
-    {
+    public void onMissed(Player player) {
         super.onMissed(player);
         Vec3 p = player.position();
-        player.level().playSound(null, p.x, p.y, p.z, ModSounds.KING_GRR.get(), SoundSource.NEUTRAL, 1f, 1f);
+        player.level().playSound(null, p.x, p.y, p.z, ModSounds.KING_GRR, SoundSource.NEUTRAL, 1f, 1f);
     }
 
     @Override
-    public void onSuccessfulMinigame(Player player)
-    {
+    public void onSuccessfulMinigame(Player player) {
         Vec3 p = player.position();
-        player.level().playSound(null, p.x, p.y, p.z, ModSounds.KING_HEHEHA.get(), SoundSource.NEUTRAL, 1f, 1f);
+        player.level().playSound(null, p.x, p.y, p.z, ModSounds.KING_HEHEHA, SoundSource.NEUTRAL, 1f, 1f);
     }
 
     @Override
-    public void onFailedMinigame(Player player)
-    {
+    public void onFailedMinigame(Player player) {
         Vec3 p = player.position();
-        player.level().playSound(null, p.x, p.y, p.z, ModSounds.KING_CRY.get(), SoundSource.NEUTRAL, 1f, 1f);
+        player.level().playSound(null, p.x, p.y, p.z, ModSounds.KING_CRY, SoundSource.NEUTRAL, 1f, 1f);
     }
 }

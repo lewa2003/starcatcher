@@ -1,11 +1,10 @@
 package com.wdiscute.starcatcher.minigame;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.wdiscute.starcatcher.Starcatcher;
 import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 import org.joml.Vector2d;
 
 import java.util.Random;
@@ -28,19 +27,19 @@ public class HitFakeParticle
     public int maxLifetime;
     public ResourceLocation rl;
 
-    public void render(GuiGraphics guiGraphics, int width, int height)
+    public void render(GuiGraphics context, int width, int height)
     {
-        PoseStack poseStack = guiGraphics.pose();
-        poseStack.pushPose();
-        poseStack.translate(pos.x, pos.y, 0);
+        PoseStack matrices = context.pose();
+        matrices.pushPose();
+        matrices.translate(pos.x, pos.y, 0);
         RenderSystem.setShaderColor(r, g, b, a);
 
-        guiGraphics.blit(
+        context.blit(
                 TEXTURE, width / 2 - 8, height / 2 - 8,
-                16, 16, 80, 160, 16, 16, 256, 256);
+                80, 160, 16, 16, 256, 256);
 
         RenderSystem.setShaderColor(1, 1, 1, 1);
-        poseStack.popPose();
+        matrices.popPose();
     }
 
     public HitFakeParticle(int x, int y, Vector2d vec)

@@ -1,33 +1,23 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.function.Supplier;
+public class ModSounds {
 
-public class ModSounds
-{
-    public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
-            DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, Starcatcher.MOD_ID);
+    public static final SoundEvent KING_HEHEHA = registerSoundEvent("king_heheha");
+    public static final SoundEvent KING_CRY = registerSoundEvent("king_cry");
+    public static final SoundEvent KING_GRR = registerSoundEvent("king_grr");
 
-
-    public static final Supplier<SoundEvent> KING_HEHEHA = registerSoundEvent("king_heheha");
-    public static final Supplier<SoundEvent> KING_CRY = registerSoundEvent("king_cry");
-    public static final Supplier<SoundEvent> KING_GRR = registerSoundEvent("king_grr");
-
-
-
-    private static Supplier<SoundEvent> registerSoundEvent(String name) {
-        ResourceLocation id = Starcatcher.rl(name);
-        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
+    private static SoundEvent registerSoundEvent(String name) {
+        ResourceLocation id = Starcatcher.id(name);
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
     }
 
-    public static void register(IEventBus eventBus) {
-        SOUND_EVENTS.register(eventBus);
+    public static void register() {
+        Starcatcher.LOGGER.info("Registering ModSounds for " + Starcatcher.MOD_ID);
     }
-
 }
