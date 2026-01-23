@@ -48,10 +48,10 @@ public class Tournament
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Tournament> STREAM_CODEC = ExtraComposites.composite(
-            UUIDUtil.PACKET_CODEC, t -> t.tournamentUUID,
-            ByteBufCodecs.STRING, t -> t.name,
+            UUIDUtil.STREAM_CODEC, t -> t.tournamentUUID,
+            ByteBufCodecs.STRING_UTF8, t -> t.name,
             Status.STREAM_CODEC, t -> t.status,
-            UUIDUtil.PACKET_CODEC, t -> t.owner,
+            UUIDUtil.STREAM_CODEC, t -> t.owner,
             TournamentPlayerScore.STREAM_CODEC.apply(ByteBufCodecs.list()), t -> t.playerScores,
             TournamentSettings.STREAM_CODEC, t -> t.settings,
             SingleStackContainer.STREAM_CODEC_LIST, t -> t.lootPool,

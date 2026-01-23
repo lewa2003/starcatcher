@@ -77,7 +77,7 @@ public class U
                 //award exp
                 int exp = fp.rarity().getXp();
 
-                player.addExperience(exp);
+                player.giveExperiencePoints(exp);
 
                 //SPAWN ENTITY if ⏬⏬⏬
                 if (fp.catchInfo().alwaysSpawnEntity() ||
@@ -255,7 +255,7 @@ public class U
 
         for (FishProperties fp : fishProperties)
         {
-            ResourceLocation identifier = registry.getId(fp);
+            ResourceLocation identifier = registry.getKey(fp);
             if (identifier != null) ids.add(identifier);
         }
         return ids;
@@ -279,7 +279,7 @@ public class U
 
         for (TrophyProperties tp : trophyProperties)
         {
-            ResourceLocation identifier = registry.getId(tp);
+            ResourceLocation identifier = registry.getKey(tp);
             if (identifier != null) ids.add(identifier);
         }
         return ids;
@@ -317,7 +317,7 @@ public class U
     //TrophyProperties -> ResourceLocation
     public static ResourceLocation getRlFromTp(Registry<TrophyProperties> registry, TrophyProperties tp)
     {
-        ResourceLocation id = registry.getId(tp);
+        ResourceLocation id = registry.getKey(tp);
         return id == null ? Starcatcher.id("missingno_rl") : id;
     }
 
@@ -377,7 +377,7 @@ public class U
     //fish properties from ResourceLocation
     public static ResourceLocation getRlFromFp(Registry<FishProperties> registry, FishProperties fp)
     {
-        ResourceLocation id = registry.getId(fp);
+        ResourceLocation id = registry.getKey(fp);
         return id == null ? Starcatcher.id("missingno_rl") : id;
     }
 
@@ -449,6 +449,11 @@ public class U
     }
 
     public static ResourceLocation id(String ns, String path)
+    {
+        return ResourceLocation.fromNamespaceAndPath(ns, path);
+    }
+
+    public static ResourceLocation rl(String ns, String path)
     {
         return ResourceLocation.fromNamespaceAndPath(ns, path);
     }

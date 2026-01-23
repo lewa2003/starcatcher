@@ -23,8 +23,10 @@ public class StandMenu extends AbstractContainerMenu
     public final StandBlockEntity sbe;
     public final Level level;
 
-    public static final net.minecraft.network.codec.StreamCodec<FriendlyByteBuf, net.minecraft.core.BlockPos> DATA_CODEC =
-            net.minecraft.core.BlockPos.STREAM_CODEC;
+    @SuppressWarnings("unchecked")
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.core.BlockPos> DATA_CODEC =
+            (net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.core.BlockPos>)
+            (net.minecraft.network.codec.StreamCodec<?, ?>) net.minecraft.core.BlockPos.STREAM_CODEC;
 
     public StandMenu(int syncId, Inventory inv, BlockEntity blockEntity)
     {

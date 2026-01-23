@@ -18,7 +18,7 @@ public class DGTrophies
 
     private static ResourceKey<TrophyProperties> createKey(TrophyProperties tp)
     {
-        return ResourceKey.create(Starcatcher.TROPHY_REGISTRY, tp.fish().getKey().orElseThrow().location());
+        return ResourceKey.create(Starcatcher.TROPHY_REGISTRY, tp.fish().unwrapKey().orElseThrow().location());
     }
 
     private static void register(BootstrapContext<TrophyProperties> context, TrophyProperties.Builder builder)

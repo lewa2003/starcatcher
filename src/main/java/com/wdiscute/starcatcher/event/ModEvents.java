@@ -42,11 +42,11 @@ public class ModEvents {
 
         // Server lifecycle events
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            TournamentHandler.setAll(TournamentSavedData.get(server.getOverworld()).getTournaments());
+            TournamentHandler.setAll(TournamentSavedData.get(server.overworld()).getTournaments());
         });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            TournamentSavedData.get(server.getOverworld()).setTournaments(TournamentHandler.getAll());
+            TournamentSavedData.get(server.overworld()).setTournaments(TournamentHandler.getAll());
         });
 
         // Server tick
@@ -75,7 +75,7 @@ public class ModEvents {
             }
 
             if (Config.GIVE_GUIDE.get() && !guideComponent.receivedGuide) {
-                player.getInventory().insertStack(new ItemStack(ModItems.GUIDE));
+                player.getInventory().add(new ItemStack(ModItems.GUIDE));
                 guideComponent.receivedGuide = true;
             }
         });
@@ -87,10 +87,10 @@ public class ModEvents {
 
         // Bonemeal on farmland for worms
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            ItemStack stack = player.getStackInHand(hand);
+            ItemStack stack = player.getItemInHand(hand);
             BlockPos pos = hitResult.getBlockPos();
 
-            if (stack.isOf(Items.BONE_MEAL) && world.getBlockState(pos).getBlock() instanceof FarmBlock) {
+            if (stack.is(Items.BONE_MEAL) && world.getBlockState(pos).getBlock() instanceof FarmBlock) {
                 if (!world.isClientSide && Config.ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS.get()) {
                     ItemStack wormStack;
                     float chance = world.getRandom().nextFloat();
@@ -102,23 +102,23 @@ public class ModEvents {
                         wormStack = new ItemStack(ModItems.SEEKING_WORM);
                     }
 
-                    Vec3 vec3 = Vec3.ofBottomCenter(pos).add(0, 1.01, 0).addRandom(world.random, 0.7F);
+                    Vec3 vec3 = Vec3.atBottomCenterOf(pos).add(0, 1.01, 0).offsetRandom(world.random, 0.7F);
                     ItemEntity itemEntity = new ItemEntity(world, vec3.x, vec3.y, vec3.z, wormStack);
-                    itemEntity.setPickupDelay(10);
-                    world.spawnEntity(itemEntity);
+                    itemEntity.setPickUpDelay(10);
+                    world.addFreshEntity(itemEntity);
 
-                    world.playSound(null, pos, SoundEvents.BLOCK_COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    world.playSound(null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
 
                     if (player instanceof ServerPlayer serverPlayer) {
-                        serverPlayer.swingHand(hand, true);
+                        serverPlayer.swing(hand, true);
                         if (!serverPlayer.isCreative()) {
-                            stack.decrement(1);
+                            stack.shrink(1);
                         }
                     }
                 }
             }
 
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         });
     }
 }

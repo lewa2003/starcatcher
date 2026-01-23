@@ -72,7 +72,8 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
                 level.addFreshEntity(entity);
                 entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(player.getX(), entity.getEyeY(), player.getZ()));
 
-                fishingBobAttachment.setUuid(player, entity.getUUID());
+                fishingBobAttachment.setUuid(entity.getUUID());
+                ModDataAttachments.set(player, ModDataAttachments.FISHING_BOB, fishingBobAttachment);
                 if(ModDataComponents.has(is, ModDataComponents.TACKLE_SKIN))
                     ModDataAttachments.set(entity, ModDataAttachments.TACKLE_SKIN, ModDataComponents.get(is, ModDataComponents.TACKLE_SKIN));
             }
@@ -104,13 +105,7 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
 
 
     @Override
-    public boolean hasCraftingRemainingItem()
-    {
-        return true;
-    }
-
-    @Override
-    public ItemStack getCraftingRemainingItem(ItemStack itemStack)
+    public ItemStack getRecipeRemainder(ItemStack itemStack)
     {
         return itemStack.copy();
     }

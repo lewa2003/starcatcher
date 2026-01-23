@@ -39,6 +39,10 @@ repositories {
     mavenCentral()
 }
 
+fabricApi {
+    configureDataGeneration()
+}
+
 loom {
     // Configure loom for Fabric
     runConfigs.configureEach {

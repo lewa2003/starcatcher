@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(git checkout:*)",
+      "Bash(cmd /c \"gradlew.bat build --no-daemon 2>&1\")",
+      "Bash(./gradlew.bat:*)",
+      "Bash(where:*)",
+      "Bash(java -version:*)",
+      "Bash(./gradlew build:*)",
+      "Bash(./gradlew compileJava:*)",
+      "Bash(gradlew.bat:*)",
+      "Bash(cmd.exe /c \"cd /d Z:\\\\projects\\\\starcatcher && gradlew.bat compileJava 2>&1\")",
+      "Bash(cmd.exe /c \"Z: && gradlew.bat compileJava\")",
+      "Bash(powershell.exe -Command \"cd ''Z:\\\\projects\\\\starcatcher''; .\\\\gradlew.bat compileJava 2>&1\")",
+      "Bash(powershell.exe -Command \"cd ''Z:\\\\projects\\\\starcatcher''; .\\\\gradlew.bat compileJava 2>&1 | Select-Object -First 150\")",
+      "Bash(powershell.exe -Command \"cd ''Z:\\\\projects\\\\starcatcher''; .\\\\gradlew.bat compileJava 2>&1 | Select-Object -First 200\")",
+      "Bash(powershell.exe -Command \"cd ''Z:\\\\projects\\\\starcatcher''; .\\\\gradlew.bat compileJava 2>&1 | Select-Object -First 300\")",
+      "Bash(.\\\\gradlew build:*)",
+      "Bash(cmd /c \"gradlew.bat build\")",
+      "Bash(cmd.exe /c \"cd /d Z:\\\\projects\\\\starcatcher && gradlew.bat build 2>&1\")",
+      "Bash(cmd /c:*)",
+      "Bash(cmd.exe /c Z:projectsstarcatchergradlew.bat build)",
+      "Bash(Z:/projects/starcatcher/gradlew build)",
+      "Bash(Z:/projects/starcatcher/gradlew runDatagen)",
+      "Bash(Z:/projects/starcatcher/gradlew tasks:*)",
+      "Bash(xargs cat:*)",
+      "Bash(python:*)",
+      "Bash(xargs perl -i -0777 -pe '\ns/\"\"neoforge:conditions\"\":\\\\s*\\\\[\\\\s*\\\\{\\\\s*\"\"type\"\":\\\\s*\"\"neoforge:mod_loaded\"\",\\\\s*\"\"modid\"\":\\\\s*\"\"\\([^\"\"]+\\)\"\"\\\\s*\\\\}\\\\s*\\\\]/\"\"fabric:load_conditions\"\": [\\\\n    \\\\{\\\\n      \"\"condition\"\": \"\"fabric:all_mods_loaded\"\",\\\\n      \"\"values\"\": [\"\"$1\"\"]\\\\n    \\\\}\\\\n  ]/g\n')"
+    ]
+  }
+}

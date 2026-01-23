@@ -25,7 +25,7 @@ public class WaterloggedSatchel extends Item
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand)
     {
-        if (level.isClientSideSide) return InteractionResultHolder.success(player.getItemInHand(usedHand));
+        if (level.isClientSide) return InteractionResultHolder.success(player.getItemInHand(usedHand));
 
         ResourceKey<LootTable> lootTable = ResourceKey.create(Registries.LOOT_TABLE, Starcatcher.rl("waterlogged_satchel/waterlogged_satchel"));
         LootParams params = new LootParams.Builder((ServerLevel) level).create(LootContextParamSets.EMPTY);

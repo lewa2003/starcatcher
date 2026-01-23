@@ -207,7 +207,7 @@ public class SettingsScreen extends Screen
             comp.add(Component.literal("For most people, a delay of 0 works fine."));
             comp.add(Component.literal("Play around and see what feels natural to you"));
 
-            context.renderTooltip(this.font, comp, mouseX, mouseY);
+            context.renderComponentTooltip(this.font, comp, mouseX, mouseY);
         }
 
         //speed
@@ -398,7 +398,6 @@ public class SettingsScreen extends Screen
         {
             unitSelected = unitSelected.next();
             Config.UNIT.set(unitSelected);
-            Config.UNIT.save();
         }
 
         //hit delay next
@@ -406,7 +405,6 @@ public class SettingsScreen extends Screen
         {
             unitSelected = unitSelected.previous();
             Config.UNIT.set(unitSelected);
-            Config.UNIT.save();
         }
 
         //markers
@@ -453,11 +451,9 @@ public class SettingsScreen extends Screen
         return false;
     }
 
-    @Override
     public void close()
     {
         Config.HIT_DELAY.set((double) hitDelay);
-        Config.HIT_DELAY.save();
 
         if(!FabricLoader.getInstance().isModLoaded("distanthorizons"))
             Minecraft.getInstance().options.guiScale().set(previousGuiScale);
@@ -594,7 +590,6 @@ public class SettingsScreen extends Screen
 
     }
 
-    @Override
     public boolean shouldPause()
     {
         return false;

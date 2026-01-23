@@ -32,20 +32,22 @@ public class FishingGuideComponent implements AutoSyncedComponent {
         fishesCaught.clear();
         trophiesCaught.clear();
 
-        if (tag.contains("fishes_caught", Tag.LIST_TYPE)) {
-            ListTag fishList = tag.getList("fishes_caught", Tag.COMPOUND_TYPE);
+        if (tag.contains("fishes_caught", Tag.TAG_LIST)) {
+            ListTag fishList = tag.getList("fishes_caught", Tag.TAG_COMPOUND);
             for (int i = 0; i < fishList.size(); i++) {
                 CompoundTag fishTag = fishList.getCompound(i);
                 ResourceLocation id = ResourceLocation.tryParse(fishTag.getString("id"));
                 if (id != null) {
-                    FishCaughtCounter counter = FishCaughtCounter.fromNbt(fishTag.getCompound("data"));
+                    FishCaughtCounter counter = FishCaughtCounter.CODEC.parse(
+                            net.minecraft.nbt.NbtOps.INSTANCE, fishTag.getCompound("data"))
+                            .result().orElse(new FishCaughtCounter(0, 0, 0, 0, 0, false, false, false));
                     fishesCaught.put(id, counter);
                 }
             }
         }
 
-        if (tag.contains("trophies_caught", Tag.LIST_TYPE)) {
-            ListTag trophyList = tag.getList("trophies_caught", Tag.COMPOUND_TYPE);
+        if (tag.contains("trophies_caught", Tag.TAG_LIST)) {
+            ListTag trophyList = tag.getList("trophies_caught", Tag.TAG_COMPOUND);
             for (int i = 0; i < trophyList.size(); i++) {
                 CompoundTag trophyTag = trophyList.getCompound(i);
                 ResourceLocation id = ResourceLocation.tryParse(trophyTag.getString("id"));
@@ -64,7 +66,9 @@ public class FishingGuideComponent implements AutoSyncedComponent {
         for (Map.Entry<ResourceLocation, FishCaughtCounter> entry : fishesCaught.entrySet()) {
             CompoundTag fishTag = new CompoundTag();
             fishTag.putString("id", entry.getKey().toString());
-            fishTag.put("data", entry.getValue().toNbt());
+            fishTag.put("data", FishCaughtCounter.CODEC.encodeStart(
+                    net.minecraft.nbt.NbtOps.INSTANCE, entry.getValue())
+                    .result().orElse(new CompoundTag()));
             fishList.add(fishTag);
         }
         tag.put("fishes_caught", fishList);

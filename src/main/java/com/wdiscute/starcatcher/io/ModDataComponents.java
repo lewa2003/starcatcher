@@ -26,53 +26,53 @@ public class ModDataComponents {
     // Bucketed fish
     public static final DataComponentType<SingleStackContainer> BUCKETED_FISH = register(
             "bucketed_fish",
-            builder -> builder.codec(SingleStackContainer.CODEC));
+            builder -> builder.persistent(SingleStackContainer.CODEC));
 
     // Rod menu components
     public static final DataComponentType<SingleStackContainer> BOBBER = register(
             "bobber",
-            builder -> builder.codec(SingleStackContainer.CODEC));
+            builder -> builder.persistent(SingleStackContainer.CODEC));
 
     public static final DataComponentType<SingleStackContainer> BAIT = register(
             "bait",
-            builder -> builder.codec(SingleStackContainer.CODEC));
+            builder -> builder.persistent(SingleStackContainer.CODEC));
 
     public static final DataComponentType<SingleStackContainer> HOOK = register(
             "hook",
-            builder -> builder.codec(SingleStackContainer.CODEC));
+            builder -> builder.persistent(SingleStackContainer.CODEC));
 
     public static final DataComponentType<TrophyProperties> TROPHY = register(
             "trophy",
-            builder -> builder.codec(TrophyProperties.CODEC));
+            builder -> builder.persistent(TrophyProperties.CODEC));
 
     public static final DataComponentType<FishProperties> FISH_PROPERTIES = register(
             "fish_properties",
-            builder -> builder.codec(FishProperties.CODEC));
+            builder -> builder.persistent(FishProperties.CODEC));
 
     public static final DataComponentType<SecretNote.Note> SECRET_NOTE = register(
             "secret_note",
-            builder -> builder.codec(SecretNote.Note.CODEC));
+            builder -> builder.persistent(SecretNote.Note.CODEC));
 
     public static final DataComponentType<SizeAndWeightInstance> SIZE_AND_WEIGHT = register(
             "size_and_weight",
-            builder -> builder.codec(SizeAndWeightInstance.CODEC));
+            builder -> builder.persistent(SizeAndWeightInstance.CODEC));
 
     // Modifiers
     public static final DataComponentType<List<ResourceLocation>> MINIGAME_MODIFIERS = register(
             "minigame_modifiers",
-            builder -> builder.codec(ResourceLocation.CODEC.listOf()));
+            builder -> builder.persistent(ResourceLocation.CODEC.listOf()));
 
     public static final DataComponentType<List<ResourceLocation>> CATCH_MODIFIERS = register(
             "catch_modifiers",
-            builder -> builder.codec(ResourceLocation.CODEC.listOf()));
+            builder -> builder.persistent(ResourceLocation.CODEC.listOf()));
 
     public static final DataComponentType<ResourceLocation> TACKLE_SKIN = register(
             "tackle_skin",
-            builder -> builder.codec(ResourceLocation.CODEC));
+            builder -> builder.persistent(ResourceLocation.CODEC));
 
     public static final DataComponentType<Boolean> NETHERITE_UPGRADE = register(
             "netherite_upgraded",
-            builder -> builder.codec(Codec.BOOL));
+            builder -> builder.persistent(Codec.BOOL));
 
     // Helper methods for accessing components
     public static <T> void set(ItemStack stack, DataComponentType<T> component, T data) {
@@ -94,11 +94,11 @@ public class ModDataComponents {
     }
 
     public static <T> boolean has(ItemStack stack, DataComponentType<T> component) {
-        return stack.contains(component);
+        return stack.has(component);
     }
 
     public static <T> boolean has(ItemStack stack, Supplier<DataComponentType<T>> component) {
-        return stack.contains(component.get());
+        return stack.has(component.get());
     }
 
     public static <T> void remove(ItemStack stack, DataComponentType<T> component) {

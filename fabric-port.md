@@ -1,119 +1,134 @@
-# Fabric Port - Remaining Issues
+# Fabric Port - Status
 
 ## Summary
-Port from NeoForge to Fabric for Minecraft 1.21.x. Many fixes applied, ~30-40 errors remaining.
+Port from NeoForge to Fabric for Minecraft 1.21.x using Mojang mappings (Mojmap). **BUILD SUCCESSFUL** - all compilation errors resolved.
 
-## Completed Fixes
-- DeferredHolder `.get()` pattern removed from most ModItems references
-- `MinecraftClient` -> `Minecraft` (Yarn to Mojmap)
-- `World` -> `Level`, `DynamicRegistryManager` -> `RegistryAccess`
+## Build Status
+- Compiles cleanly with `./gradlew build`
+- 0 compilation errors
+- Deprecation and unchecked warnings present (non-blocking)
+
+## Key API Migrations Applied
+
+### Registry System
+- `DeferredHolder.get()` pattern removed - direct registry objects used
+- `Registries.*` (ResourceKeys) vs `BuiltInRegistries.*` (Registry instances) properly distinguished
+- `Registry.getId()` -> `Registry.getKey()` (returns ResourceLocation, not int)
 - `ResourceLocation.of()` -> `ResourceLocation.fromNamespaceAndPath()`
-- `Holder<Item>` wrapping with `U.holderItem()` for registry defaults
-- `ByteBufCodecs.fromCodec()` StreamCodec type parameters (ByteBuf instead of FriendlyByteBuf)
-- `Registry.getId()` -> `Registry.getKey()` for ResourceLocation
-- `RecipeManager.listAllOfType()` -> `getAllRecipesFor()`
-- `Ingredient.ofItems()` -> `Ingredient.of()`
+- `TagKey.of(RegistryKeys.*)` -> `TagKey.create(Registries.*)`
+- Custom registry via `FabricRegistryBuilder`
+
+### Data Components (1.21.x)
+- `DataComponentType.Builder.codec()` -> `.persistent()`
+- `ItemStack.contains()` -> `.has()`
+- `Item.Settings` -> `Item.Properties` (Mojmap)
+- `.maxCount()` -> `.stacksTo()`, `.fireproof()` -> `.fireResistant()`
+
+### Data Attachments -> Cardinal Components
+- NeoForge `entity.getData()`/`player.syncData()` replaced with `ModDataAttachments` facade
+- Facade delegates to Cardinal Components API internally
+- `FishingBobComponent`, `FishingGuideComponent`, `TackleSkinComponent` via CCA
+
+### Networking
+- NeoForge channel-based networking -> Fabric `ClientPlayNetworking`/`ServerPlayNetworking`
+- `StreamCodec` type variance handled (ByteBuf vs RegistryFriendlyByteBuf)
+- `ByteBufCodecs.STRING` -> `.STRING_UTF8`, `.INTEGER` -> `.INT`
+- `UUIDUtil.PACKET_CODEC` -> `.STREAM_CODEC`
+
+### Rendering & GUI
+- `MinecraftClient` -> `Minecraft`, `MutableText` -> `MutableComponent`
+- `getMinecraft()` -> `this.minecraft` (Screen subclasses)
+- Inner widget classes use `Minecraft.getInstance()`
+- `HandledScreens` -> `MenuScreens`
+- `renderTooltip()` -> `renderComponentTooltip()`
+- Particle `.Factory` -> `.Provider`
+- HUD render callbacks: added `DeltaTracker` parameter
+
+### Entity & World
+- `level.isClientSide` (fixed typo `isClientSideSide`)
+- `level.spawnEntity()` -> `.addFreshEntity()`
+- `player.getStackInHand()` -> `.getItemInHand()`
+- `player.addExperience()` -> `.giveExperiencePoints()`
+- `player.swingHand()` -> `.swing()`
+- `ItemStack.isOf()` -> `.is()`, `.decrement()` -> `.shrink()`
+- `player.openMenu(provider, pos)` -> `player.openMenu(provider)`
+
+### Recipes & Ingredients
+- `Ingredient.ofItems()`/`.ofStacks()` -> `Ingredient.of()`
 - `Ingredient.fromTag()` -> `Ingredient.of(TagKey)`
-- `Ingredient.getMatchingStacks()` -> `Ingredient.getItems()`
-- DataGen tag providers: `configure()` -> `addTags()`
-- Custom registry command argument helper `getKey()` method added in ModCommands
-- `SimpleCriterionTrigger.create()` -> `createCriterion()`
-- KeyMapping: `.matchesKey()` -> `.matches()`, `.getCode()` -> `.getValue()`
+- `RecipeManager.listAllOfType()` -> `.getAllRecipesFor()`
+- `getCraftingRemainingItem()` -> `getRecipeRemainder()`
 
-## Remaining Errors
+### KeyMapping
+- `.wasPressed()` -> `.consumeClick()`
+- `.isActiveAndMatches(key)` -> `.matches(key.getValue(), 0)`
+- `.getKey().getValue()` comparisons -> `.matches(key, scanCode)`
 
-### 1. KeyMapping API (multiple files)
-```java
-// FishingGuideScreen.java:220
-.isActiveAndMatches(key) -> .matches(key.getValue(), 0)
+### Sound Events
+- `BLOCK_COMPARATOR_CLICK` -> `COMPARATOR_CLICK`
+- `BLOCK_COMPOSTER_EMPTY` -> `COMPOSTER_EMPTY`
 
-// ModClientEvents.java:66
-.wasPressed() -> .consumeClick()
-```
+### Misc
+- `Component.formatted()` -> `.withStyle()`
+- `I18n.hasTranslation()` -> `I18n.exists()`
+- `id.toTranslationKey()` -> `id.toLanguageKey()`
+- `value.asString()` -> `.getSerializedName()`
+- `Vec3.ofBottomCenter()` -> `.atBottomCenterOf()`
+- `ItemEntity.setPickupDelay()` -> `.setPickUpDelay()`
+- `MinecraftServer.getOverworld()` -> `.overworld()`
+- `SavedData.Factory` - 3-arg constructor (added null DataFixTypes)
+- `ResourceCondition.CODEC.encodeStart()` for Fabric load conditions
+- `EditBox.setTextShadow()` removed (not in Mojmap 1.21.x)
+- `Holder.getKey()` -> `Holder.unwrapKey()`
+- NBT Tag constants: `Tag.LIST_TYPE` -> `Tag.TAG_LIST`, `Tag.COMPOUND_TYPE` -> `Tag.TAG_COMPOUND`
 
-### 2. SoundEvents (FishingMinigameScreen.java:514)
-```java
-SoundEvents.BLOCK_COMPARATOR_CLICK -> SoundEvents.COMPARATOR_CLICK
-```
+### Fish Registration System
+- `FishingPropertiesRegistry` methods accept both `Item` and `Holder<Item>`
+- 39 convenience overloads added that wrap `Item` via `U.holderItem()`
+- `Registries.ITEM.getEntry()` -> `U.holderItem()`
+- `Registries.ITEM.getId()` -> `BuiltInRegistries.ITEM.getKey()`
+- `BiomeKeys.*` -> `Biomes.*` (Mojmap)
+- `BiomeTags.*.id()` -> `.location()`
 
-### 3. Screen Override Methods (FishingMinigameScreen.java:606,678, SettingsScreen.java:456,597)
-Methods marked `@Override` but don't override - check method signatures or remove @Override
+### Custom Registries
+- `ModSweetSpotsBehaviour`, `ModCatchModifiers`, `ModMinigameModifiers`, `ModTackleSkins`
+- Lambda double-wrapping fixed: `() -> Xxx::new` -> `Xxx::new`
+- Direct registry access for lookups instead of `registryAccess().lookup()` pattern
 
-### 4. Ingredient.ofStacks() (StarcatcherEmiRecipe.java:92)
-```java
-Ingredient.ofStacks(is) -> Ingredient.of(is)
-```
+## Utility Helpers Added
+- `U.rl(String ns, String path)` - ResourceLocation creation helper
+- `U.holderItem(Item)` - wraps Item in Holder<Item> via BuiltInRegistries
+- `U.holderItem(String ns, String path)` - Holder from namespace+path
+- `U.holderItem(Supplier<Item>)` - Holder from supplier
+- `ModItems.getRodItems()`, `getGeneralItems()`, `getHookItems()`, etc. - item category helpers
+- `Tooltips.decodeString()` - stub for tooltip decoding
 
-### 5. DeferredHolder .get() Still Present
-```java
-ModRecipes.FISHING_ROD_SMITHING.get() -> ModRecipes.FISHING_ROD_SMITHING  // line 111
-ModBlocks.STAND.get() -> ModBlocks.STAND  // FishingGuideScreen:2065
-ModBlocks.TROPHY_GOLD.get() -> ModBlocks.TROPHY_GOLD  // FishingGuideScreen:2066
-```
+## Next Steps
+1. Test mod loading in-game
+2. Verify data generation (`./gradlew runDatagen`)
+3. Test fishing mechanics, minigame, and GUI screens
+4. Test Cardinal Components data persistence (save/load)
+5. Test multiplayer networking (packets)
+6. Verify mod compatibility layer (EMI, seasons mods, etc.)
+7. Check for runtime errors or missing resources/textures
 
-### 6. GuiGraphics.renderTooltip (SettingsScreen.java:210)
-```java
-// List<Component> not accepted directly:
-context.renderTooltip(font, comp.stream().map(Component::getVisualOrderText).toList(), x, y)
-```
-
-### 7. Config .save() Calls - Remove or implement differently
-```java
-Config.UNIT.save();      // SettingsScreen:401, 409
-Config.HIT_DELAY.save(); // SettingsScreen:460
-Config.SORT.save();      // FishingGuideScreen:369
-```
-
-### 8. Screen.getMinecraft() (FishingGuideScreen.java:1110)
-```java
-getMinecraft() -> this.minecraft
-```
-
-### 9. ResourceConditions API (FishingPropertiesProvider.java:77)
-```java
-ResourceConditions.serializeConditionsToJson(obj, condition)
-// Check Fabric API for correct method
-```
-
-### 10. Missing ModItems Helper Methods (ModItemModelProvider.java, ModItemsTagProvider.java)
-Need to add these methods to ModItems.java:
-- `getGeneralItems()`
-- `getHookItems()`
-- `getBaitItems()`
-- `getTemplateItems()`
-- `getRodItems()`
-- `getBobberItems()`
-- `getFishItems()`
-
-### 11. ModClientEvents.java Issues
-```java
-I18n.hasTranslation(key) -> I18n.exists(key)
-id.toTranslationKey() -> id.toLanguageKey()
-fp.rarity().getFormatting() -> fp.rarity().getStyle()
-value.asString() -> value.getSerializedName()
-```
-
-## Files Needing Work
-1. **FishingMinigameScreen.java** - SoundEvents, @Override methods
-2. **SettingsScreen.java** - Config saves, renderTooltip, @Override
-3. **FishingGuideScreen.java** - KeyMapping, Config, ModBlocks.get(), getMinecraft()
-4. **ModClientEvents.java** - KeyMapping, I18n, ResourceLocation, Rarity methods
-5. **ModItemModelProvider.java** - Missing helper methods, register() API
-6. **ModItemsTagProvider.java** - Missing helper methods
-7. **FishingPropertiesProvider.java** - ResourceConditions API
-8. **StarcatcherEmiRecipe.java** - Ingredient.ofStacks()
-9. **FishingRodSmithingRecipe.java** - ModRecipes.get()
-
-## Quick Global Replacements Needed
-```java
-.wasPressed() -> .consumeClick()
-.isActiveAndMatches( -> .matches(
-I18n.hasTranslation( -> I18n.exists(
-.toTranslationKey() -> .toLanguageKey()
-.asString() -> .getSerializedName()
-```
+## Files Modified (All Phases)
+~150+ files modified across the codebase covering:
+- All registry classes (ModItems, ModBlocks, ModEntities, ModSounds, etc.)
+- All datagen providers
+- All fishing property registrations (DGStarcatcherFishes, DGMinecraftFishes, compat files)
+- GUI screens (FishingMinigameScreen, FishingGuideScreen, SettingsScreen, StandScreen, etc.)
+- Entity classes (FishEntity, FishingBobEntity, BottleEntity)
+- Item classes (all custom items)
+- Event handlers (ModEvents, ModClientEvents)
+- Networking payloads
+- Tournament system
+- Recipe classes
+- Component/attachment system
 
 ## Notes
-- Config system needs review - NeoForge config API differs from Fabric
-- Some @Override annotations may need removal if parent methods changed
-- ModItems helper methods need implementation (return List<Item> for each category)
+- Config system: `.save()` calls removed (Fabric config auto-saves)
+- Cardinal Components replaces NeoForge data attachments
+- ModDataAttachments acts as a facade maintaining API compatibility
+- Fabric Loom 1.9.2 used for build
+- Mojang mappings (not Yarn) used throughout

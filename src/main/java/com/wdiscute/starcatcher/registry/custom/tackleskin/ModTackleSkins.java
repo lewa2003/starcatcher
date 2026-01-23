@@ -47,9 +47,8 @@ public class ModTackleSkins {
         if (ModDataComponents.has(itemInHand, ModDataComponents.TACKLE_SKIN)) {
             ResourceLocation rl = ModDataComponents.get(itemInHand, ModDataComponents.TACKLE_SKIN);
 
-            Optional<Supplier<AbstractTackleSkin>> optional =
-                    level.registryAccess().lookup(Starcatcher.TACKLE_SKIN).flatMap(reg -> reg.get(rl)).map(h -> h.value());
-            if (optional.isPresent()) return optional.get().get();
+            Supplier<AbstractTackleSkin> supplier = Starcatcher.TACKLE_SKIN_REGISTRY.get(rl);
+            if (supplier != null) return supplier.get();
         }
         return new BaseTackleSkin();
     }

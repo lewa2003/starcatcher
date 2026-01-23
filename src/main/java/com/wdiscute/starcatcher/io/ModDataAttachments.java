@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Facade for data attachments that redirects to Cardinal Components.
@@ -65,7 +66,8 @@ public class ModDataAttachments
 
         if (attachmentType == FISHING_BOB) {
             FishingBobComponent component = ModComponents.FISHING_BOB.get(player);
-            return (T) new FishingBobAttachment(component.getBobUuid());
+            UUID bobId = component.getFishingBobId();
+            return (T) new FishingBobAttachment(bobId != null ? bobId.toString() : "");
         }
         else if (attachmentType == FISHING_GUIDE) {
             FishingGuideComponent component = ModComponents.FISHING_GUIDE.get(player);
@@ -109,7 +111,12 @@ public class ModDataAttachments
 
         if (attachmentType == FISHING_BOB && data instanceof FishingBobAttachment bobData) {
             FishingBobComponent component = ModComponents.FISHING_BOB.get(player);
-            component.setBobUuid(bobData.getUuidString());
+            String uuidStr = bobData.getUuidString();
+            if (uuidStr != null && !uuidStr.isEmpty()) {
+                component.setFishingBobId(java.util.UUID.fromString(uuidStr));
+            } else {
+                component.clearFishingBob();
+            }
         }
         else if (attachmentType == FISHING_GUIDE && data instanceof FishingGuideAttachment guideData) {
             FishingGuideComponent component = ModComponents.FISHING_GUIDE.get(player);
@@ -133,7 +140,7 @@ public class ModDataAttachments
 
         if (attachmentType == FISHING_BOB) {
             FishingBobComponent component = ModComponents.FISHING_BOB.get(player);
-            component.setBobUuid("");
+            component.clearFishingBob();
         }
         // Other types don't need explicit removal handling
     }

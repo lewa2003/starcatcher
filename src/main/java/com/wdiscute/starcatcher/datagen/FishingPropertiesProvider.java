@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.datagen;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DynamicOps;
@@ -74,7 +75,10 @@ public class FishingPropertiesProvider implements DataProvider
                                 if (condition != null && json.isJsonObject())
                                 {
                                     JsonObject obj = json.getAsJsonObject();
-                                    ResourceConditions.serializeConditionsToJson(obj, condition);
+                                    JsonArray conditionsArray = new JsonArray();
+                                    ResourceCondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, condition)
+                                            .result().ifPresent(conditionsArray::add);
+                                    obj.add("fabric:load_conditions", conditionsArray);
                                 }
 
                                 return DataProvider.saveStable(writer, json, path);

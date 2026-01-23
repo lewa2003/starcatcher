@@ -54,7 +54,7 @@ public class ModifierShapedRecipe implements CraftingRecipe
     @Override
     public RecipeSerializer<?> getSerializer()
     {
-        return ModRecipes.MODIFIER_SHAPED_RECIPE.get();
+        return ModRecipes.MODIFIER_SHAPED_RECIPE;
     }
 
     @Override
@@ -139,7 +139,7 @@ public class ModifierShapedRecipe implements CraftingRecipe
     public boolean isIncomplete()
     {
         NonNullList<Ingredient> nonnulllist = this.getIngredients();
-        return nonnulllist.isEmpty() || nonnulllist.stream().filter(p_151277_ -> !p_151277_.isEmpty()).anyMatch(Ingredient::hasNoItems);
+        return nonnulllist.isEmpty() || nonnulllist.stream().filter(p_151277_ -> !p_151277_.isEmpty()).anyMatch(net.minecraft.world.item.crafting.Ingredient::isEmpty);
     }
 
     public static class Serializer implements RecipeSerializer<ModifierShapedRecipe>

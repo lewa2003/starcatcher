@@ -36,14 +36,14 @@ public class TournamentPlayerScore
     );
 
     public static final StreamCodec<ByteBuf, TournamentPlayerScore> STREAM_CODEC = ExtraComposites.composite(
-            UUIDUtil.PACKET_CODEC, t -> t.playerUUID,
-            ByteBufCodecs.INTEGER, TournamentPlayerScore::getScore,
-            ByteBufCodecs.INTEGER, TournamentPlayerScore::getMisses,
-            ByteBufCodecs.INTEGER, TournamentPlayerScore::getCommon,
-            ByteBufCodecs.INTEGER, TournamentPlayerScore::getUncommon,
-            ByteBufCodecs.INTEGER, TournamentPlayerScore::getRare,
-            ByteBufCodecs.INTEGER, TournamentPlayerScore::getEpic,
-            ByteBufCodecs.INTEGER, TournamentPlayerScore::getLegendary,
+            UUIDUtil.STREAM_CODEC, t -> t.playerUUID,
+            ByteBufCodecs.INT, TournamentPlayerScore::getScore,
+            ByteBufCodecs.INT, TournamentPlayerScore::getMisses,
+            ByteBufCodecs.INT, TournamentPlayerScore::getCommon,
+            ByteBufCodecs.INT, TournamentPlayerScore::getUncommon,
+            ByteBufCodecs.INT, TournamentPlayerScore::getRare,
+            ByteBufCodecs.INT, TournamentPlayerScore::getEpic,
+            ByteBufCodecs.INT, TournamentPlayerScore::getLegendary,
             TournamentPlayerScore::new
     );
 

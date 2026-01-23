@@ -36,7 +36,7 @@ public class StarcaughtBucket extends BucketItem
         super(
                 fluid, new Item.Properties().stacksTo(16));
 
-        entity = ModEntities.FISH.get();
+        entity = ModEntities.FISH;
     }
 
     @Override
@@ -55,7 +55,7 @@ public class StarcaughtBucket extends BucketItem
         if(ModDataComponents.has(bucketedMobStack, ModDataComponents.BUCKETED_FISH))
             fishEntity.setFish(getFish(bucketedMobStack));
         else
-            fishEntity.setFish(ModItems.AURORA.toStack());
+            fishEntity.setFish(new ItemStack(ModItems.AURORA));
     }
 
     private static ItemStack getFish(ItemStack bucket) {

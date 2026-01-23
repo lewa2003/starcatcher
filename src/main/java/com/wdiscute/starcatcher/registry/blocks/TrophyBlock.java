@@ -86,6 +86,6 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements SimpleWat
     @Override
     public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState)
     {
-        return ModBlockEntities.TROPHY.get().create(blockPos, blockState);
+        return ModBlockEntities.TROPHY.create(blockPos, blockState);
     }
 }

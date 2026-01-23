@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.io.SingleStackContainer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -33,7 +34,14 @@ public class TournamentSettings
         {
             for (SingleStackContainer ssc : entryCost)
             {
-                if (!player.getInventory().containsAny(is -> is.isOf(ssc.stack().getItem()) && is.getCount() >= ssc.stack().getCount()))
+                boolean hasItem = false;
+                for (ItemStack stack : player.getInventory().items) {
+                    if (stack.is(ssc.stack().getItem()) && stack.getCount() >= ssc.stack().getCount()) {
+                        hasItem = true;
+                        break;
+                    }
+                }
+                if (!hasItem)
                     canSignup = false;
             }
         }
@@ -84,10 +92,12 @@ public class TournamentSettings
         }
 
         public static final Codec<Scoring> CODEC = StringRepresentable.fromEnum(Scoring::values);
-        public static final StreamCodec<RegistryFriendlyByteBuf, Scoring> STREAM_CODEC = StreamCodec.of(
-                (buf, value) -> buf.writeEnumConstant(value),
-                buf -> buf.readEnumConstant(Scoring.class)
-        );
+        @SuppressWarnings("unchecked")
+        public static final StreamCodec<RegistryFriendlyByteBuf, Scoring> STREAM_CODEC =
+                (StreamCodec<RegistryFriendlyByteBuf, Scoring>) (StreamCodec<?, ?>) ByteBufCodecs.idMapper(
+                        i -> values()[i],
+                        Enum::ordinal
+                );
         private final String key;
 
         @Override

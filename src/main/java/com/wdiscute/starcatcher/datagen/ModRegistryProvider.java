@@ -19,8 +19,7 @@ public class ModRegistryProvider extends FabricDynamicRegistryProvider
     @Override
     protected void configure(HolderLookup.Provider registries, Entries entries)
     {
-        // Register trophies
-        entries.addAll(registries.registryOrThrow(Starcatcher.TROPHY_REGISTRY_KEY));
+        entries.addAll(registries.lookupOrThrow(Starcatcher.TROPHY_REGISTRY_KEY));
     }
 
     @Override

@@ -90,10 +90,8 @@ public class ModCatchModifiers {
 
         if (ModDataComponents.has(is, ModDataComponents.CATCH_MODIFIERS)) {
             for (ResourceLocation rl : Objects.requireNonNull(ModDataComponents.get(is, ModDataComponents.CATCH_MODIFIERS))) {
-                Optional<Supplier<AbstractCatchModifier>> optional =
-                        level.registryAccess().lookup(Starcatcher.CATCH_MODIFIERS).flatMap(reg -> reg.get(rl));
-
-                optional.ifPresent(holder -> modifiers.add(holder.value().get()));
+                Supplier<AbstractCatchModifier> supplier = Starcatcher.CATCH_MODIFIERS_REGISTRY.get(rl);
+                if (supplier != null) modifiers.add(supplier.get());
             }
         }
         return modifiers;

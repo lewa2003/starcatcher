@@ -18,13 +18,13 @@ public class TrophyBlockEntity extends BlockEntity {
     private TrophyProperties trophyProperties;
 
     public TrophyBlockEntity(BlockPos pPos, BlockState pBlockState) {
-        super(ModBlockEntities.TROPHY.get(), pPos, pBlockState);
+        super(ModBlockEntities.TROPHY, pPos, pBlockState);
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentInput componentInput) {
         super.applyImplicitComponents(componentInput);
-        this.trophyProperties = componentInput.getOrDefault(ModDataComponents.TROPHY.get(), TrophyProperties.builder().build());
+        this.trophyProperties = componentInput.getOrDefault(ModDataComponents.TROPHY, TrophyProperties.builder().build());
         setChanged();
     }
 

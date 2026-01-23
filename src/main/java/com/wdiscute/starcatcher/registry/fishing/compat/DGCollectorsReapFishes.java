@@ -66,7 +66,7 @@ public class DGCollectorsReapFishes extends FishingPropertiesRegistry
                 .withWorldRestrictions(FishProperties.WorldRestrictions.OVERWORLD
                         .withBiomesTags(U.rl("collectorsreap", "biome/has_spawn/chieftain_crab")))
                 .withAlwaysSpawnEntity(true)
-                .withItemToOverrideWith(ModItems.UNKNOWN_FISH)
+                .withItemToOverrideWith(U.holderItem(ModItems.UNKNOWN_FISH))
         );
     }
 }

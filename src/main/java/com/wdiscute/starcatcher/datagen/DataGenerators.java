@@ -1,8 +1,11 @@
 package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.registry.fishing.DGTrophies;
+import com.wdiscute.starcatcher.registry.fishing.FishingPropertiesRegistry;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.minecraft.core.RegistrySetBuilder;
 
 public class DataGenerators implements DataGeneratorEntrypoint
 {
@@ -24,6 +27,13 @@ public class DataGenerators implements DataGeneratorEntrypoint
 
         // Advancement provider
         pack.addProvider(ModAdvancementProvider::new);
+    }
+
+    @Override
+    public void buildRegistry(RegistrySetBuilder registryBuilder)
+    {
+        registryBuilder.add(Starcatcher.FISH_REGISTRY_KEY, FishingPropertiesRegistry::bootstrap);
+        registryBuilder.add(Starcatcher.TROPHY_REGISTRY_KEY, DGTrophies::bootstrap);
     }
 
     @Override

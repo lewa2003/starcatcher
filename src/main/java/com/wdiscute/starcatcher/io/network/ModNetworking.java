@@ -1,10 +1,7 @@
 package com.wdiscute.starcatcher.io.network;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.io.network.tournament.CBActiveTournamentUpdatePayload;
-import com.wdiscute.starcatcher.io.network.tournament.CBClearTournamentPayload;
 import com.wdiscute.starcatcher.io.network.tournament.SBStandTournamentNameChangePayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -33,25 +30,17 @@ public class ModNetworking {
     }
 
     /**
-     * Register Server-to-Client packets (called on client initialization)
+     * Register S2C payload types (called on server initialization).
+     * The actual client handlers are registered separately in StarcatcherClient.
      */
-    public static void registerS2CPackets() {
-        Starcatcher.LOGGER.info("Registering S2C packets");
-
-        // FishingStartedPayload - sent when server initiates fishing minigame
+    public static void registerS2CPayloadTypes() {
         PayloadTypeRegistry.playS2C().register(FishingStartedPayload.ID, FishingStartedPayload.CODEC);
-        ClientPlayNetworking.registerGlobalReceiver(FishingStartedPayload.ID, new FishingStartedPayload.ClientHandler());
-
-        // FishCaughtPayload - sent when fish is caught to display toast
         PayloadTypeRegistry.playS2C().register(FishCaughtPayload.ID, FishCaughtPayload.CODEC);
-        ClientPlayNetworking.registerGlobalReceiver(FishCaughtPayload.ID, new FishCaughtPayload.ClientHandler());
-
-        // CBActiveTournamentUpdatePayload - sent when tournament data updates
-        PayloadTypeRegistry.playS2C().register(CBActiveTournamentUpdatePayload.ID, CBActiveTournamentUpdatePayload.CODEC);
-        ClientPlayNetworking.registerGlobalReceiver(CBActiveTournamentUpdatePayload.ID, new CBActiveTournamentUpdatePayload.ClientHandler());
-
-        // CBClearTournamentPayload - sent when tournament should be cleared
-        PayloadTypeRegistry.playS2C().register(CBClearTournamentPayload.ID, CBClearTournamentPayload.CODEC);
-        ClientPlayNetworking.registerGlobalReceiver(CBClearTournamentPayload.ID, new CBClearTournamentPayload.ClientHandler());
+        PayloadTypeRegistry.playS2C().register(
+                com.wdiscute.starcatcher.io.network.tournament.CBActiveTournamentUpdatePayload.ID,
+                com.wdiscute.starcatcher.io.network.tournament.CBActiveTournamentUpdatePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(
+                com.wdiscute.starcatcher.io.network.tournament.CBClearTournamentPayload.ID,
+                com.wdiscute.starcatcher.io.network.tournament.CBClearTournamentPayload.CODEC);
     }
 }

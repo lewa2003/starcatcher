@@ -49,6 +49,9 @@ import java.util.Objects;
  */
 public class ModClientEvents {
 
+    private static final FishRadarLayer FISH_RADAR_LAYER = new FishRadarLayer();
+    private static final TournamentOverlay TOURNAMENT_OVERLAY = new TournamentOverlay();
+
     public static void register() {
         Starcatcher.LOGGER.info("Registering client events");
 
@@ -63,25 +66,25 @@ public class ModClientEvents {
 
         // Key press handler for tournament expansion
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (ModKeymappings.EXPAND_TOURNAMENT.wasPressed()) {
+            while (ModKeymappings.EXPAND_TOURNAMENT.consumeClick()) {
                 TournamentOverlay.expandedType = TournamentOverlay.expandedType.next();
             }
         });
 
         // Register screens
-        HandledScreens.register(ModMenuTypes.FISHING_ROD_MENU, FishingRodScreen::new);
-        HandledScreens.register(ModMenuTypes.STAND_MENU, StandScreen::new);
+        MenuScreens.register(ModMenuTypes.FISHING_ROD_MENU, FishingRodScreen::new);
+        MenuScreens.register(ModMenuTypes.STAND_MENU, StandScreen::new);
 
         // Register HUD overlays
-        HudRenderCallback.EVENT.register((context, tickDelta) -> {
-            FishRadarLayer.render(context);
-            TournamentOverlay.render(context);
+        HudRenderCallback.EVENT.register((context, deltaTracker) -> {
+            FISH_RADAR_LAYER.render(context, deltaTracker);
+            TOURNAMENT_OVERLAY.render(context, deltaTracker);
         });
 
         // Register particle factories
-        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_NOTIFICATION, FishingNotificationParticles.Factory::new);
-        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_BITING, FishingBitingParticles.Factory::new);
-        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_BITING_LAVA, FishingBitingLavaParticles.Factory::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_NOTIFICATION, FishingNotificationParticles.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_BITING, FishingBitingParticles.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.FISHING_BITING_LAVA, FishingBitingLavaParticles.Provider::new);
 
         // Register entity model layers
         registerEntityModelLayers();
@@ -156,9 +159,9 @@ public class ModClientEvents {
 
                 for (ResourceLocation id : modifiers) {
                     for (int i = 0; i < 100; i++) {
-                        String key = "tooltip.modifier." + id.toTranslationKey() + "." + i;
-                        if (I18n.hasTranslation(key)) {
-                            MutableText start = i == 0 ? Component.literal("- ") : Component.literal("");
+                        String key = "tooltip.modifier." + id.toLanguageKey() + "." + i;
+                        if (I18n.exists(key)) {
+                            MutableComponent start = i == 0 ? Component.literal("- ") : Component.literal("");
                             lines.add(start.append(Component.translatable(key)).withStyle(ChatFormatting.DARK_GRAY));
                         } else {
                             break;
@@ -186,9 +189,9 @@ public class ModClientEvents {
             lines.add(Component.translatable("tooltip.starcatcher.tackle").withStyle(ChatFormatting.GRAY));
 
             for (int i = 0; i < 100; i++) {
-                String key = "tooltip.tackle." + id.toTranslationKey() + "." + i;
-                if (I18n.hasTranslation(key)) {
-                    MutableText start = i == 0 ? Component.literal("- ") : Component.literal("");
+                String key = "tooltip.tackle." + id.toLanguageKey() + "." + i;
+                if (I18n.exists(key)) {
+                    MutableComponent start = i == 0 ? Component.literal("- ") : Component.literal("");
                     lines.add(start.append(Component.translatable(key)).withStyle(ChatFormatting.DARK_GRAY));
                 } else {
                     break;
@@ -209,8 +212,8 @@ public class ModClientEvents {
             // Note: Color handling may need libtooltips port or alternative approach
             // For now, just add rarity formatting
             if (fp != null && !lines.isEmpty()) {
-                Text original = lines.get(0);
-                lines.set(0, Component.literal(original.getString()).formatted(fp.rarity().getFormatting()));
+                Component original = lines.get(0);
+                lines.set(0, Component.literal(original.getString()).withStyle(fp.rarity().getStyle()));
             }
         }
 
@@ -223,7 +226,7 @@ public class ModClientEvents {
                     lines.add(Component.translatable("tooltip.starcatcher.trophy.0"));
                     lines.add(Component.translatable("tooltip.starcatcher.trophy.1"));
 
-                    List<Text> progressList = new ArrayList<>();
+                    List<Component> progressList = new ArrayList<>();
 
                     if (tp.all().total() != 0) {
                         progressList.add(Component.translatable("tooltip.starcatcher.trophy.total",
@@ -242,12 +245,12 @@ public class ModClientEvents {
                         if (progress.total() != 0) {
                             progressList.add(Component.translatable("tooltip.starcatcher.trophy.total",
                                     progress.total(),
-                                    Component.translatable("tooltip.starcatcher.trophy." + value.asString())));
+                                    Component.translatable("tooltip.starcatcher.trophy." + value.getSerializedName())));
                         }
                         if (progress.unique() != 0) {
                             progressList.add(Component.translatable("tooltip.starcatcher.trophy.unique",
                                     progress.unique(),
-                                    Component.translatable("tooltip.starcatcher.trophy." + value.asString())));
+                                    Component.translatable("tooltip.starcatcher.trophy." + value.getSerializedName())));
                         }
                     }
 

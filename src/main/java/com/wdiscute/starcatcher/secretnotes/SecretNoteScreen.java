@@ -51,7 +51,7 @@ public class SecretNoteScreen extends Screen
     public boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
         InputConstants.Key key = InputConstants.getKey(keyCode, scanCode);
-        if (this.minecraft.options.keyInventory.isActiveAndMatches(key))
+        if (this.minecraft.options.keyInventory.matches(key.getValue(), 0))
         {
             this.onClose();
             return true;

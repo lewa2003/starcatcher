@@ -34,7 +34,7 @@ public class FishingRodMenu extends AbstractContainerMenu
 
     public final ItemStack is;
 
-    public static final net.minecraft.network.codec.StreamCodec<FriendlyByteBuf, ItemStack> DATA_CODEC = ItemStack.STREAM_CODEC;
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ItemStack> DATA_CODEC = ItemStack.STREAM_CODEC;
 
     public FishingRodMenu(int syncId, Inventory inv, FriendlyByteBuf extraData)
     {

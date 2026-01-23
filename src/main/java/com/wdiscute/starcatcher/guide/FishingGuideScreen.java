@@ -217,7 +217,7 @@ public class FishingGuideScreen extends Screen
     public boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
         InputConstants.Key key = InputConstants.getKey(keyCode, scanCode);
-        if (this.minecraft.options.keyInventory.isActiveAndMatches(key))
+        if (this.minecraft.options.keyInventory.matches(key.getValue(), 0))
         {
             this.onClose();
             return true;
@@ -366,7 +366,6 @@ public class FishingGuideScreen extends Screen
         {
             if (button == 0) Config.SORT.set(Config.SORT.get().next());
             if (button == 1) Config.SORT.set(Config.SORT.get().previous());
-            Config.SORT.save();
             entries = sortEntries(Config.SORT.get(), entries, player);
             fishInArea = sortEntries(Config.SORT.get(), fishInArea, player);
         }
@@ -1107,7 +1106,7 @@ public class FishingGuideScreen extends Screen
     private void renderEntry(GuiGraphics guiGraphics, int mouseX, int mouseY, int xOffset, int entry)
     {
 
-        if (level == null) level = getMinecraft().level;
+        if (level == null) level = this.minecraft.level;
 
         double x = mouseX - uiX;
         double y = mouseY - uiY;
@@ -2062,8 +2061,8 @@ public class FishingGuideScreen extends Screen
         upgradeIndexIcon = new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
         addonsIndexIcon = new ItemStack(ModItems.HOOK);
         cosmeticsIndexIcon = new ItemStack(ModItems.PEARL_SMITHING_TEMPLATE);
-        tournamentIndexIcon = new ItemStack(ModBlocks.STAND.get());
-        trophiesIndexIcon = new ItemStack(ModBlocks.TROPHY_GOLD.get());
+        tournamentIndexIcon = new ItemStack(ModBlocks.STAND);
+        trophiesIndexIcon = new ItemStack(ModBlocks.TROPHY_GOLD);
         settingsIndexIcon = new ItemStack(ModItems.SETTINGS);
         indexEntries = new ArrayList<>(List.of(
                 Pair.of(basicsIndexIcon, "gui.guide.index.basics"),

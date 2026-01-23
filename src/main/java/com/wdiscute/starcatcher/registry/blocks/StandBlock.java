@@ -81,7 +81,7 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult)
     {
-        if (level.isClientSideSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
 
         BlockPos center = IMultiBlock.getCenter(level, pos);
         if (level.getBlockEntity(center) instanceof StandBlockEntity sbe)
@@ -94,7 +94,7 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
                 sbe.tournament.owner = player.getUUID();
                 sbe.tournament.playerScores.add(TournamentPlayerScore.empty(player.getUUID()));
             }
-            player.openMenu(new SimpleMenuProvider(sbe, Component.empty()), center);
+            player.openMenu(new SimpleMenuProvider(sbe, Component.empty()));
             sbe.sync();
         }
 
@@ -106,7 +106,7 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
     {
         //before super since super removed BE
         BlockPos center = IMultiBlock.getCenter(level, pos);
-        if(level.getBlockEntity(center) instanceof StandBlockEntity sbe && !level.isClientSideSide && sbe.tournament != null)
+        if(level.getBlockEntity(center) instanceof StandBlockEntity sbe && !level.isClientSide && sbe.tournament != null)
         {
             TournamentHandler.cancelTournament(level, sbe.tournament);
         }
@@ -187,7 +187,7 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState)
     {
-        return ModBlockEntities.STAND.get().create(blockPos, blockState);
+        return ModBlockEntities.STAND.create(blockPos, blockState);
     }
 
     public enum StandPart implements StringRepresentable, IBlockPosOffsetEnum

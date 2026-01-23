@@ -30,6 +30,11 @@ public class Tooltips
         return Component.translatable(key);
     }
 
+    public static MutableComponent decodeString(String text)
+    {
+        return Component.literal(text);
+    }
+
     public static MutableComponent RGBEachLetter(String text)
     {
         MutableComponent result = Component.empty();

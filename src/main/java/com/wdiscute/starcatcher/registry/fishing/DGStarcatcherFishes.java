@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.registry.fishing;
 
+import com.wdiscute.starcatcher.U;
 import com.wdiscute.starcatcher.registry.ModItems;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.storage.FishProperties.WorldRestrictions.Seasons;
@@ -77,7 +78,7 @@ public class DGStarcatcherFishes
                 .withDifficulty(FishProperties.Difficulty.MEDIUM));
 
         registerStarcatcherBucketAndEntity(overworldColdLakeFish(ModItems.AURORA)
-                .withTreasure(ModItems.AZURE_CRYSTAL_ROD)
+                .withTreasure(U.holderItem(ModItems.AZURE_CRYSTAL_ROD))
                 .withSizeAndWeight(FishProperties.sizeWeight(10, 8, 120, 30))
                 .withRarity(FishProperties.Rarity.LEGENDARY)
                 .withBaitRestrictions(FishProperties.BaitRestrictions.LEGENDARY_BAIT)
@@ -459,8 +460,8 @@ public class DGStarcatcherFishes
                 .withSizeAndWeight(FishProperties.sizeWeight(620, 270, 700000, 300000))
                 .withDifficulty(FishProperties.Difficulty.HEAVY_FIVE_NORMAL)
                 .withRarity(FishProperties.Rarity.EPIC)
-                .withWorldRestrictions(FishProperties.WorldRestrictions.OVERWORLD.withBiomes(BiomeKeys.LUSH_CAVES.getValue())
-                        .withBiomesTags(BiomeTags.IS_JUNGLE.id())));
+                .withWorldRestrictions(FishProperties.WorldRestrictions.OVERWORLD.withBiomes(Biomes.LUSH_CAVES.location())
+                        .withBiomesTags(BiomeTags.IS_JUNGLE.location())));
 
 
         //deepslate

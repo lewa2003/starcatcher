@@ -297,7 +297,7 @@ public class ModItems {
         Starcatcher.LOGGER.info("Registering items");
 
         // Dev items
-        SETTINGS = registerDev("settings", new Item(new Item.Settings()));
+        SETTINGS = registerDev("settings", new Item(new Item.Properties()));
         MISSINGNO = registerDev("missingno", new BasicItem());
         UNKNOWN_FISH = registerDev("unknown_fish", new BasicItem());
 
@@ -366,8 +366,8 @@ public class ModItems {
 
         // Notes
         DRIFTING_WATERLOGGED_BOTTLE = registerItem("drifting_waterlogged_bottle", new NoteContainer(SecretNote.Note.CRYSTAL_HOOK));
-        SCALDING_BOTTLE = registerItem("scalding_bottle", new NoteContainer(new Item.Settings().maxCount(1).fireproof(), SecretNote.Note.ARNWULF_1));
-        BURNING_BOTTLE = registerItem("burning_bottle", new NoteContainer(new Item.Settings().maxCount(1).fireproof(), SecretNote.Note.ARNWULF_2));
+        SCALDING_BOTTLE = registerItem("scalding_bottle", new NoteContainer(new Item.Properties().stacksTo(1).fireResistant(), SecretNote.Note.ARNWULF_1));
+        BURNING_BOTTLE = registerItem("burning_bottle", new NoteContainer(new Item.Properties().stacksTo(1).fireResistant(), SecretNote.Note.ARNWULF_2));
         HOPEFUL_BOTTLE = registerItem("hopeful_bottle", new NoteContainer(SecretNote.Note.HOPEFUL_NOTE));
         HOPELESS_BOTTLE = registerItem("hopeless_bottle", new NoteContainer(SecretNote.Note.HOPELESS_NOTE));
         TRUE_BLUE_BOTTLE = registerItem("true_blue_bottle", new NoteContainer(SecretNote.Note.TRUE_BLUE));
@@ -554,62 +554,62 @@ public class ModItems {
     // =================== HELPER METHODS ===================
 
     private static Item registerItem(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         return registered;
     }
 
     private static Item registerRod(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         RODS.add(registered);
         return registered;
     }
 
     private static Item registerBait(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         BAITS.add(registered);
         return registered;
     }
 
     private static Item registerHook(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         HOOKS.add(registered);
         return registered;
     }
 
     private static Item registerBobber(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         BOBBERS.add(registered);
         return registered;
     }
 
     private static Item registerTemplate(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         TEMPLATES.add(registered);
         return registered;
     }
 
     private static Item registerFish(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         FISH.add(registered);
         return registered;
     }
 
     private static Item registerTrash(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         TRASH.add(registered);
         return registered;
     }
 
     private static Item registerDev(String id, Item item) {
-        Item registered = Registry.register(Registries.ITEM, Starcatcher.id(id), item);
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starcatcher.id(id), item);
         ALL_ITEMS.add(registered);
         DEV_ITEMS.add(registered);
         return registered;
@@ -620,5 +620,54 @@ public class ModItems {
      */
     public static boolean isModLoaded(String modId) {
         return FabricLoader.getInstance().isModLoaded(modId);
+    }
+
+    // =================== CATEGORY GETTERS ===================
+
+    public static List<Item> getGeneralItems() {
+        return List.of(
+            GUIDE, FISH_RADAR, STARCATCHER_TWINE,
+            SECRET_NOTE, BROKEN_BOTTLE,
+            DRIFTING_WATERLOGGED_BOTTLE, SCALDING_BOTTLE, BURNING_BOTTLE,
+            HOPEFUL_BOTTLE, HOPELESS_BOTTLE, TRUE_BLUE_BOTTLE, WITHERED_BOTTLE,
+            WATERLOGGED_SATCHEL, FISH_BONES, STARCAUGHT_BUCKET
+        );
+    }
+
+    public static List<Item> getHookItems() {
+        return HOOKS;
+    }
+
+    public static List<Item> getBaitItems() {
+        return BAITS;
+    }
+
+    public static List<Item> getTemplateItems() {
+        return TEMPLATES;
+    }
+
+    public static List<Item> getRodItems() {
+        return RODS;
+    }
+
+    public static List<Item> getBobberItems() {
+        return BOBBERS;
+    }
+
+    public static List<Item> getFishItems() {
+        return FISH;
+    }
+
+    public static List<Item> getKindaFishItems() {
+        // Items that are "kinda" fish (trash items that are fish-like)
+        return List.of(DRIED_SEAWEED);
+    }
+
+    public static List<Item> getTrashItems() {
+        return TRASH;
+    }
+
+    public static List<Item> getDevItems() {
+        return DEV_ITEMS;
     }
 }

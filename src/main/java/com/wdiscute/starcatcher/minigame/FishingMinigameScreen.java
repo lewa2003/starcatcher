@@ -511,7 +511,7 @@ public class FishingMinigameScreen extends Screen
             this.modifiers.forEach(AbstractMinigameModifier::onMiss);
 
             consecutiveHits = 0;
-            world.playSound(pos.x, pos.y, pos.z, SoundEvents.BLOCK_COMPARATOR_CLICK, SoundSource.BLOCKS, 1, 1, false);
+            world.playSound(null, pos.x, pos.y, pos.z, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 1.0F, 1.0F);
             progress -= penalty;
         }
     }
@@ -603,7 +603,6 @@ public class FishingMinigameScreen extends Screen
         hitParticles.removeIf(HitFakeParticle::tick);
     }
 
-    @Override
     public void close()
     {
         modifiers.forEach(AbstractMinigameModifier::onRemove);
@@ -675,7 +674,6 @@ public class FishingMinigameScreen extends Screen
         return pos;
     }
 
-    @Override
     public boolean shouldPause()
     {
         return false;

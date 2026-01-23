@@ -11,7 +11,7 @@ public class ModItemProperties
     public static void addCustomItemProperties()
     {
 
-        for (Item item : ModItems.getAllRods())
+        for (Item item : ModItems.getRodItems())
         {
             ItemProperties.register(
                     item,

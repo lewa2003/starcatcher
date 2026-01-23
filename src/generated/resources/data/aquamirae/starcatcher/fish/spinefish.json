@@ -1,8 +1,8 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "aquamirae"
+      "condition": "fabric:all_mods_loaded",
+      "values": ["aquamirae"]
     }
   ],
   "bait_restrictions": {

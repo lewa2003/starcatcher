@@ -12,18 +12,18 @@ import net.minecraft.resources.ResourceLocation;
 public class ModRecipes {
 
     public static final RecipeSerializer<FishingRodSmithingRecipe> FISHING_ROD_SMITHING =
-            Registry.register(Registries.RECIPE_SERIALIZER,
-                    ResourceLocation.of(Starcatcher.MOD_ID, "fishing_rod_smithing"),
+            Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+                    Starcatcher.id("fishing_rod_smithing"),
                     new FishingRodSmithingRecipe.Serializer());
 
     public static final RecipeSerializer<ModifierShapedRecipe> MODIFIER_SHAPED_RECIPE =
-            Registry.register(Registries.RECIPE_SERIALIZER,
-                    ResourceLocation.of(Starcatcher.MOD_ID, "modifier_shaped_recipe"),
+            Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+                    Starcatcher.id("modifier_shaped_recipe"),
                     new ModifierShapedRecipe.Serializer());
 
     public static final RecipeSerializer<ModifierShapelessRecipe> MODIFIER_SHAPELESS_RECIPE =
-            Registry.register(Registries.RECIPE_SERIALIZER,
-                    ResourceLocation.of(Starcatcher.MOD_ID, "modifier_shapeless_recipe"),
+            Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+                    Starcatcher.id("modifier_shapeless_recipe"),
                     new ModifierShapelessRecipe.Serializer());
 
     public static void register() {

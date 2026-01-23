@@ -26,7 +26,7 @@ public class FishingRodScreen extends AbstractContainerScreen<FishingRodMenu>
     public boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
         InputConstants.Key mouseKey = InputConstants.getKey(keyCode, scanCode);
-        if (this.minecraft.options.keyInventory.isActiveAndMatches(mouseKey))
+        if (this.minecraft.options.keyInventory.matches(mouseKey.getValue(), 0))
         {
             this.onClose();
             return true;

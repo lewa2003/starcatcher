@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "starcatcher",
+  "version": "${version}",
+  "name": "Starcatcher",
+  "description": "A fishing overhaul mod with minigames, tournaments, and tons of fish!",
+  "authors": [
+    "wdiscute",
+    "Nikdo53",
+    "ScribbleDemon",
+    "DayTheMagpie",
+    "Spring",
+    "Kapitencraft",
+    "DuckXYZ"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/starcatcher",
+    "sources": "https://github.com/wdiscute/starcatcher"
+  },
+  "license": "MIT",
+  "icon": "assets/starcatcher/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.wdiscute.starcatcher.Starcatcher"
+    ],
+    "client": [
+      "com.wdiscute.starcatcher.StarcatcherClient"
+    ],
+    "fabric-datagen": [
+      "com.wdiscute.starcatcher.datagen.DataGenerators"
+    ],
+    "cardinal-components": [
+      "com.wdiscute.starcatcher.io.components.ModComponents"
+    ]
+  },
+  "mixins": [
+    "starcatcher.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "cardinal-components-base": ">=6.0.0",
+    "cardinal-components-entity": ">=6.0.0"
+  },
+  "recommends": {
+    "cloth-config": "*"
+  },
+  "suggests": {
+    "emi": "*"
+  },
+  "custom": {
+    "cardinal-components": [
+      "starcatcher:fishing_guide",
+      "starcatcher:tackle_skin",
+      "starcatcher:fishing_bob"
+    ]
+  }
+}

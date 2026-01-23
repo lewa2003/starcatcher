@@ -30,47 +30,47 @@ public class ModItemModelProvider extends FabricModelProvider
         // Generate simple item models for all registered items
         for (Item item : ModItems.getGeneralItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
 
         for (Item item : ModItems.getHookItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
 
         for (Item item : ModItems.getBaitItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
 
         for (Item item : ModItems.getBobberItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
 
         for (Item item : ModItems.getTemplateItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
 
         for (Item item : ModItems.getDevItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
 
         for (Item item : ModItems.getFishItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
 
         for (Item item : ModItems.getKindaFishItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
 
         for (Item item : ModItems.getTrashItems())
         {
-            itemModelGenerator.register(item, ModelTemplates.FLAT_ITEM);
+            itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
         }
     }
 }

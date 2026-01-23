@@ -76,11 +76,12 @@ public class FishingGuideAttachment {
     }
 
     public static FishingGuideAttachment get(Entity holder){
-        return holder.getData(ModDataAttachments.FISHING_GUIDE);
+        return ModDataAttachments.get(holder, ModDataAttachments.FISHING_GUIDE);
     }
 
     public static void sync(Player player){
-        player.syncData(ModDataAttachments.FISHING_GUIDE);
+        ModDataAttachments.set(player, ModDataAttachments.FISHING_GUIDE,
+                ModDataAttachments.get(player, ModDataAttachments.FISHING_GUIDE));
     }
 
     @SuppressWarnings("deprecation")

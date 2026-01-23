@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.U;
 import com.wdiscute.starcatcher.registry.ModItems;
 import com.wdiscute.starcatcher.registry.fishing.FishingPropertiesRegistry;
 import com.wdiscute.starcatcher.storage.FishProperties;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class DGUpgradeAquaticFishes extends FishingPropertiesRegistry
 {
@@ -51,13 +52,13 @@ public class DGUpgradeAquaticFishes extends FishingPropertiesRegistry
                 .withBaseChance(0)
                 .withEntityToSpawn(U.holderEntity("upgrade_aquatic", "great_thrasher"))
                 .withBaitRestrictions(FishProperties.BaitRestrictions.DEFAULT
-                        .withCorrectBait(ModItems.ALMIGHTY_WORM.getId())
+                        .withCorrectBait(BuiltInRegistries.ITEM.getKey(ModItems.ALMIGHTY_WORM))
                         .withCorrectBaitChanceAdded(5))
                 .withSizeAndWeight(FishProperties.sizeWeight(28, 8, 260, 60))
                 .withDifficulty(FishProperties.Difficulty.FOUR_STONE_SPOTS)
                 .withWorldRestrictions(FishProperties.WorldRestrictions.OVERWORLD
                         .withBiomesTags(U.rl("upgrade_aquatic", "biome/has_spawn/thrasher")))
-                .withItemToOverrideWith(ModItems.UNKNOWN_FISH)
+                .withItemToOverrideWith(U.holderItem(ModItems.UNKNOWN_FISH))
         );
     }
 }

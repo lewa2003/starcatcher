@@ -107,7 +107,7 @@ public class DGAlexsCavesFishes extends FishingPropertiesRegistry
                         .withBiomes(U.rl("alexscaves", "primordial_caves")))
                 .withAlwaysSpawnEntity(true)
                 .withEntityToSpawn(U.holderEntity("alexscaves", "trilocaris"))
-                .withItemToOverrideWith(ModItems.UNKNOWN_FISH)
+                .withItemToOverrideWith(U.holderItem(ModItems.UNKNOWN_FISH))
         );
     }
 }

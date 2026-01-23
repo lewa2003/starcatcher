@@ -28,18 +28,18 @@ public class StarcatcherTags
     public static final ResourceLocation IS_DARK_FOREST = Starcatcher.id("is_dark_forest");
     public static final ResourceLocation IS_BIRCH_FOREST = Starcatcher.id("is_birch_forest");
 
-    public static final TagKey<Item> HOOKS = TagKey.of(RegistryKeys.ITEM, Starcatcher.id("hooks"));
-    public static final TagKey<Item> BOBBERS = TagKey.of(RegistryKeys.ITEM, Starcatcher.id("bobbers"));
-    public static final TagKey<Item> BAITS = TagKey.of(RegistryKeys.ITEM, Starcatcher.id("baits"));
-    public static final TagKey<Item> TEMPLATES = TagKey.of(RegistryKeys.ITEM, Starcatcher.id("templates"));
-    public static final TagKey<Item> EQUIPMENTS = TagKey.of(RegistryKeys.ITEM, Starcatcher.id("equipments"));
-    public static final TagKey<Item> GADGETS = TagKey.of(RegistryKeys.ITEM, Starcatcher.id("gadgets"));
+    public static final TagKey<Item> HOOKS = TagKey.create(Registries.ITEM, Starcatcher.id("hooks"));
+    public static final TagKey<Item> BOBBERS = TagKey.create(Registries.ITEM, Starcatcher.id("bobbers"));
+    public static final TagKey<Item> BAITS = TagKey.create(Registries.ITEM, Starcatcher.id("baits"));
+    public static final TagKey<Item> TEMPLATES = TagKey.create(Registries.ITEM, Starcatcher.id("templates"));
+    public static final TagKey<Item> EQUIPMENTS = TagKey.create(Registries.ITEM, Starcatcher.id("equipments"));
+    public static final TagKey<Item> GADGETS = TagKey.create(Registries.ITEM, Starcatcher.id("gadgets"));
 
-    public static final TagKey<Item> RODS = TagKey.of(RegistryKeys.ITEM, Starcatcher.id("rods"));
+    public static final TagKey<Item> RODS = TagKey.create(Registries.ITEM, Starcatcher.id("rods"));
 
-    public static final TagKey<Item> BUCKETABLE_FISHES = TagKey.of(RegistryKeys.ITEM, Starcatcher.id("bucketable_fishes"));
+    public static final TagKey<Item> BUCKETABLE_FISHES = TagKey.create(Registries.ITEM, Starcatcher.id("bucketable_fishes"));
 
 
-    public static final TagKey<Fluid> NETHERITE_UPGRADE_SURVIVES = TagKey.of(RegistryKeys.FLUID, Starcatcher.id("netherite_upgrade_survives"));
+    public static final TagKey<Fluid> NETHERITE_UPGRADE_SURVIVES = TagKey.create(Registries.FLUID, Starcatcher.id("netherite_upgrade_survives"));
 
 }

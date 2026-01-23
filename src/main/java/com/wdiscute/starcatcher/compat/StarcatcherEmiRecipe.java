@@ -89,6 +89,6 @@ public class StarcatcherEmiRecipe implements EmiRecipe {
 
         widgets.addTexture(EmiTexture.EMPTY_ARROW, 45, 2);
 
-        widgets.addSlot(EmiIngredient.of(Ingredient.ofStacks(is)), 73, 2).recipeContext(this);
+        widgets.addSlot(EmiIngredient.of(Ingredient.of(is)), 73, 2).recipeContext(this);
     }
 }

@@ -285,6 +285,48 @@ public class FishingPropertiesRegistry
 
     //endregion
 
+    //region Item overloads (convenience for passing Item directly instead of Holder<Item>)
+    protected static FishProperties.Builder fish(Item fish) { return fish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldFish(Item fish) { return overworldFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder endFish(Item fish) { return endFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder endOuterIslandsFish(Item fish) { return endOuterIslandsFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder netherLavaFish(Item fish) { return netherLavaFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder netherLavaCrimsonForestFish(Item fish) { return netherLavaCrimsonForestFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder netherLavaWarpedForestFish(Item fish) { return netherLavaWarpedForestFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder netherLavaSoulSandValleyFish(Item fish) { return netherLavaSoulSandValleyFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder netherLavaBasaltDeltasFish(Item fish) { return netherLavaBasaltDeltasFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldLushCavesFish(Item fish) { return overworldLushCavesFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldDeepDarkFish(Item fish) { return overworldDeepDarkFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldSurfaceFish(Item fish) { return overworldSurfaceFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldSurfaceLava(Item fish) { return overworldSurfaceLava(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldCavesFish(Item fish) { return overworldCavesFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldDripstoneCavesFish(Item fish) { return overworldDripstoneCavesFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldUndergroundFish(Item fish) { return overworldUndergroundFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldUndergroundLava(Item fish) { return overworldUndergroundLava(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldMountainFish(Item fish) { return overworldMountainFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldDeepslateFish(Item fish) { return overworldDeepslateFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldDeepslateLava(Item fish) { return overworldDeepslateLava(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldColdLakeFish(Item fish) { return overworldColdLakeFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldWarmLakeFish(Item fish) { return overworldWarmLakeFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldWarmMountainFish(Item fish) { return overworldWarmMountainFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldColdMountainFish(Item fish) { return overworldColdMountainFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldColdOceanFish(Item fish) { return overworldColdOceanFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldColdRiverFish(Item fish) { return overworldColdRiverFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldLakeFish(Item fish) { return overworldLakeFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldOceanFish(Item fish) { return overworldOceanFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldWarmOceanFish(Item fish) { return overworldWarmOceanFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldDeepOceanFish(Item fish) { return overworldDeepOceanFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldRiverFish(Item fish) { return overworldRiverFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldBeachFish(Item fish) { return overworldBeachFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldMushroomFieldsFish(Item fish) { return overworldMushroomFieldsFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldJungleFish(Item fish) { return overworldJungleFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldTaigaFish(Item fish) { return overworldTaigaFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldCherryGroveFish(Item fish) { return overworldCherryGroveFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldSwampFish(Item fish) { return overworldSwampFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldDarkForestFish(Item fish) { return overworldDarkForestFish(U.holderItem(fish)); }
+    protected static FishProperties.Builder overworldForestFish(Item fish) { return overworldForestFish(U.holderItem(fish)); }
+    //endregion
+
     private static final List<Pair<ResourceKey<FishProperties>, FishProperties>> PROPERTIES = new ArrayList<>();
     private static final List<ResourceKey<FishProperties>> COMPAT_KEYS = new ArrayList<>();
 
@@ -297,7 +339,7 @@ public class FishingPropertiesRegistry
 
     protected static void registerStarcatcherBucketAndEntity(FishProperties.Builder builder)
     {
-        builder.withBucketedFish(ModItems.STARCAUGHT_BUCKET);
+        builder.withBucketedFish(U.holderItem(ModItems.STARCAUGHT_BUCKET));
         builder.withEntityToSpawn(U.holderEntity("starcatcher", "fish"));
         builder.build();
         register(builder);
@@ -337,6 +379,7 @@ public class FishingPropertiesRegistry
 
     public static void bootstrap(BootstrapContext<FishProperties> context)
     {
+        if (PROPERTIES.isEmpty()) register();
         PROPERTIES.forEach(p -> context.register(p.getFirst(), p.getSecond()));
     }
 }

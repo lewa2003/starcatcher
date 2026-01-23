@@ -17,6 +17,7 @@ import com.wdiscute.starcatcher.registry.custom.tackleskin.ModTackleSkins;
 import com.wdiscute.starcatcher.storage.FishProperties;
 import com.wdiscute.starcatcher.storage.TrophyProperties;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.minecraft.core.Registry;
@@ -77,6 +78,12 @@ public class Starcatcher implements ModInitializer {
                     .attribute(RegistryAttribute.SYNCED)
                     .buildAndRegister();
 
+    static {
+        // Register data-driven (dynamic) registries
+        DynamicRegistries.registerSynced(FISH_REGISTRY_KEY, FishProperties.CODEC);
+        DynamicRegistries.registerSynced(TROPHY_REGISTRY_KEY, TrophyProperties.CODEC);
+    }
+
     @Override
     public void onInitialize() {
         LOGGER.info("Initializing Starcatcher for Fabric");
@@ -105,8 +112,9 @@ public class Starcatcher implements ModInitializer {
         // Register server-side events
         ModEvents.register();
 
-        // Register server-side networking (C2S packets)
+        // Register networking payload types
         ModNetworking.registerC2SPackets();
+        ModNetworking.registerS2CPayloadTypes();
 
         // Register config
         Config.register();

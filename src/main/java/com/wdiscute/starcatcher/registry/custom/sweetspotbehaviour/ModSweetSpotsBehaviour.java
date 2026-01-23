@@ -8,11 +8,11 @@ import java.util.function.Supplier;
 
 public class ModSweetSpotsBehaviour {
 
-    public static final ResourceLocation NORMAL = registerSweetspot("normal", () -> NormalSweetSpotBehaviour::new);
-    public static final ResourceLocation FROZEN = registerSweetspot("freeze", () -> FreezeSweetSpotBehaviour::new);
-    public static final ResourceLocation TREASURE = registerSweetspot("treasure", () -> TreasureSweetSpotBehaviour::new);
-    public static final ResourceLocation TNT = registerSweetspot("tnt", () -> TntSweetSpotBehaviour::new);
-    public static final ResourceLocation AQUA = registerSweetspot("aqua", () -> AquaSweetSpot::new);
+    public static final ResourceLocation NORMAL = registerSweetspot("normal", NormalSweetSpotBehaviour::new);
+    public static final ResourceLocation FROZEN = registerSweetspot("freeze", FreezeSweetSpotBehaviour::new);
+    public static final ResourceLocation TREASURE = registerSweetspot("treasure", TreasureSweetSpotBehaviour::new);
+    public static final ResourceLocation TNT = registerSweetspot("tnt", TntSweetSpotBehaviour::new);
+    public static final ResourceLocation AQUA = registerSweetspot("aqua", AquaSweetSpot::new);
 
     private static ResourceLocation registerSweetspot(String name, Supplier<? extends AbstractSweetSpotBehaviour> supplier) {
         ResourceLocation id = Starcatcher.id(name);

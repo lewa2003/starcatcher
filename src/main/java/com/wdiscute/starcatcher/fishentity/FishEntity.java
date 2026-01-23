@@ -70,14 +70,14 @@ public class FishEntity extends AbstractFish
     public void tick()
     {
         super.tick();
-        if(getBodyArmorItem().isEmpty() && !level().isClientSideSide)
+        if(getBodyArmorItem().isEmpty() && !level().isClientSide)
         {
             shouldDropItem = false;
             List<FishProperties> available = new ArrayList<>();
 
             for (FishProperties fp : level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY))
             {
-                if (FishProperties.getChance(fp, this, ModItems.ROD.toStack()) > 0 && fp.catchInfo().fish().is(StarcatcherTags.BUCKETABLE_FISHES)) available.add(fp);
+                if (FishProperties.getChance(fp, this, new ItemStack(ModItems.ROD)) > 0 && fp.catchInfo().fish().is(StarcatcherTags.BUCKETABLE_FISHES)) available.add(fp);
             }
 
             if(available.isEmpty())

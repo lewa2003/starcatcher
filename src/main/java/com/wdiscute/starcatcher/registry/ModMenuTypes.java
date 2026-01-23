@@ -18,7 +18,7 @@ public class ModMenuTypes {
     public static final MenuType<StandMenu> STAND_MENU =
             Registry.register(BuiltInRegistries.MENU,
                     Starcatcher.id("stand_menu"),
-                    new ExtendedScreenHandlerType<>(StandMenu::new, StandMenu.DATA_CODEC));
+                    new ExtendedScreenHandlerType<>((syncId, inv, pos) -> new StandMenu(syncId, inv, inv.player.level().getBlockEntity(pos)), StandMenu.DATA_CODEC));
 
     public static void register() {
         Starcatcher.LOGGER.info("Registering ModMenuTypes for " + Starcatcher.MOD_ID);

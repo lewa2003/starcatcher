@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -95,7 +96,7 @@ public class NewSettingsScreen extends FishingMinigameScreen {
     }
 
     public Options getOptions() {
-        return getMinecraft().options;
+        return this.minecraft.options;
     }
 
     private @NotNull OptionInstance<Integer> guiScale() {
@@ -127,18 +128,15 @@ public class NewSettingsScreen extends FishingMinigameScreen {
     public void onClose() {
         //round it to 2 decimal points
         Config.HIT_DELAY.set(Math.round(hitDelay * 10) / 10d);
-        Config.HIT_DELAY.save();
 
 
         Config.MINIGAME_RENDER_SCALE.set((double) renderScale);
-        Config.MINIGAME_RENDER_SCALE.save();
 
         Config.UNIT.set(unitSelected);
-        Config.UNIT.save();
 
         modifiers.forEach(AbstractMinigameModifier::onRemove);
 
-        this.minecraft.popGuiLayer();
+        this.minecraft.setScreen(null);
     }
 
     public class LeftRightButtonWidget<T extends Comparable<T>> extends AbstractWidget {
@@ -180,7 +178,7 @@ public class NewSettingsScreen extends FishingMinigameScreen {
             }
 
             MutableComponent component = Component.empty().append(name).append(": ").append(String.valueOf(o));
-            guiGraphics.drawCenteredString(getMinecraft().font, component, getX() + (getWidth() / 2), getY() + (getHeight() / 4), 0x000000);
+            guiGraphics.drawCenteredString(Minecraft.getInstance().font, component, getX() + (getWidth() / 2), getY() + (getHeight() / 4), 0x000000);
 
             guiGraphics.blit(
                     texture, getX(), getY(),

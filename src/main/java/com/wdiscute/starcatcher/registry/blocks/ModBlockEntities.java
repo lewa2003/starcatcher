@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 public class ModBlockEntities {
 
     public static final BlockEntityType<TrophyBlockEntity> TROPHY = Registry.register(
-            Registries.BLOCK_ENTITY_TYPE,
-            ResourceLocation.of(Starcatcher.MOD_ID, "trophy"),
+            BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            Starcatcher.id("trophy"),
             FabricBlockEntityTypeBuilder.create(TrophyBlockEntity::new,
                     ModBlocks.TROPHY_GOLD,
                     ModBlocks.TROPHY_SILVER,
@@ -20,8 +20,8 @@ public class ModBlockEntities {
     );
 
     public static final BlockEntityType<StandBlockEntity> STAND = Registry.register(
-            Registries.BLOCK_ENTITY_TYPE,
-            ResourceLocation.of(Starcatcher.MOD_ID, "stand"),
+            BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            Starcatcher.id("stand"),
             FabricBlockEntityTypeBuilder.create(StandBlockEntity::new,
                     ModBlocks.STAND
             ).build()

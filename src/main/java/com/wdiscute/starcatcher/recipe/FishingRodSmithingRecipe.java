@@ -108,7 +108,7 @@ public record FishingRodSmithingRecipe(
     @Override
     public RecipeSerializer<? extends SmithingRecipe> getSerializer()
     {
-        return ModRecipes.FISHING_ROD_SMITHING.get();
+        return ModRecipes.FISHING_ROD_SMITHING;
     }
 
     @Override
