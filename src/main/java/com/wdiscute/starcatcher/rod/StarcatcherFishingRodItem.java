@@ -83,10 +83,12 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
 
             List<Entity> entities = level.getEntities((Entity) null, new AABB(-25, -65, -25, 25, 65, 25).move(player.position()), e -> true);
 
+            boolean found = false;
             for (Entity entity : entities)
             {
                 if (entity.getUUID().equals(fishingBobAttachment.getUuid()))
                 {
+                    found = true;
                     if (entity instanceof FishingBobEntity fbe && !fbe.checkBiting())
                     {
                         ModTackleSkins.get(player.level(), player.getItemInHand(hand)).onRetrieve(player);
@@ -95,6 +97,12 @@ public class StarcatcherFishingRodItem extends Item implements MenuProvider
                         ModDataAttachments.remove(player, ModDataAttachments.FISHING_BOB);
                     }
                 }
+            }
+
+            // Bobber entity no longer exists (e.g. lost during crash) - clear stale state
+            if (!found)
+            {
+                ModDataAttachments.remove(player, ModDataAttachments.FISHING_BOB);
             }
 
         }

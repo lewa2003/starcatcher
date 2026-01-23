@@ -158,6 +158,7 @@
 
 
   "tooltip.starcatcher.modifiers": "Fishing Modifiers:",
+  "tooltip.starcatcher.shift_for_details": "Hold [Shift] for details",
 
   "tooltip.modifier.starcatcher.freeze_on_miss.0": "Missing a sweet-spot will cause your",
   "tooltip.modifier.starcatcher.freeze_on_miss.1": "reel to freeze up for a short period",
@@ -814,6 +815,9 @@
 
   "gui.guide.dimension" : "Dimension: ",
   "gui.guide.dimensions" : "Dimensions: ",
+  "dimension.minecraft.overworld" : "Overworld",
+  "dimension.minecraft.the_nether" : "The Nether",
+  "dimension.minecraft.the_end" : "The End",
   "gui.guide.biome" : "Biome: ",
   "gui.guide.biome_tags" : "Biome Tags: ",
   "gui.guide.biomes" : "Biomes: ",

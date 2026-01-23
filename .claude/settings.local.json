@@ -26,7 +26,9 @@
       "Bash(Z:/projects/starcatcher/gradlew tasks:*)",
       "Bash(xargs cat:*)",
       "Bash(python:*)",
-      "Bash(xargs perl -i -0777 -pe '\ns/\"\"neoforge:conditions\"\":\\\\s*\\\\[\\\\s*\\\\{\\\\s*\"\"type\"\":\\\\s*\"\"neoforge:mod_loaded\"\",\\\\s*\"\"modid\"\":\\\\s*\"\"\\([^\"\"]+\\)\"\"\\\\s*\\\\}\\\\s*\\\\]/\"\"fabric:load_conditions\"\": [\\\\n    \\\\{\\\\n      \"\"condition\"\": \"\"fabric:all_mods_loaded\"\",\\\\n      \"\"values\"\": [\"\"$1\"\"]\\\\n    \\\\}\\\\n  ]/g\n')"
+      "Bash(xargs perl -i -0777 -pe '\ns/\"\"neoforge:conditions\"\":\\\\s*\\\\[\\\\s*\\\\{\\\\s*\"\"type\"\":\\\\s*\"\"neoforge:mod_loaded\"\",\\\\s*\"\"modid\"\":\\\\s*\"\"\\([^\"\"]+\\)\"\"\\\\s*\\\\}\\\\s*\\\\]/\"\"fabric:load_conditions\"\": [\\\\n    \\\\{\\\\n      \"\"condition\"\": \"\"fabric:all_mods_loaded\"\",\\\\n      \"\"values\"\": [\"\"$1\"\"]\\\\n    \\\\}\\\\n  ]/g\n')",
+      "Bash(.\\\\gradlew.bat compileJava:*)",
+      "Bash(Z:/projects/starcatcher-fork/gradlew.bat:*)"
     ]
   }
 }

@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -56,7 +57,10 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         poseStack.mulPose(Axis.YP.rotationDegrees(entityYaw));
 
         //render tackle based on tackle skin, defaults to BaseTackleSkin
-        ResourceLocation tackleRl = ModDataAttachments.get(fishingBobEntity, ModDataAttachments.TACKLE_SKIN);
+        Entity owner = fishingBobEntity.getOwner();
+        ResourceLocation tackleRl = owner instanceof Player
+                ? ModDataAttachments.get(owner, ModDataAttachments.TACKLE_SKIN)
+                : Starcatcher.id("base");
         Optional<Supplier<AbstractTackleSkin>> optional = fishingBobEntity.level().registryAccess().registryOrThrow(Starcatcher.TACKLE_SKIN).getOptional(tackleRl);
         optional.ifPresent(supplier -> supplier.get().renderTackle(context, fishingBobEntity, entityYaw, partialTicks, poseStack, bufferSource, light));
         poseStack.popPose();

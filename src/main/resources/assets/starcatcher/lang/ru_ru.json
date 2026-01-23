@@ -251,6 +251,7 @@
   "item.starcatcher.revoke_all_extras" : "Забрать все дополнительные предметы",
 
 
+  "tooltip.starcatcher.shift_for_details": "Удерживайте [Shift] для подробностей",
   "tooltip.starcatcher.trophy.0" : "Трофей, подтверждающий мастерство рыбака.",
   "tooltip.starcatcher.trophy.1" : "Говорят, он появляется на крючке",
   "tooltip.starcatcher.trophy.2" : "после поимки:",
@@ -552,6 +553,9 @@
 
   "gui.guide.dimension" : "Измерение: ",
   "gui.guide.dimensions" : "Измерения: ",
+  "dimension.minecraft.overworld" : "Верхний мир",
+  "dimension.minecraft.the_nether" : "Незер",
+  "dimension.minecraft.the_end" : "Энд",
   "gui.guide.biome" : "Биом: ",
   "gui.guide.biome_tags" : "Теги биома: ",
   "gui.guide.biomes" : "Биомы: ",

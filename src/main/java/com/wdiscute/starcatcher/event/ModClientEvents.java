@@ -38,7 +38,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import com.wdiscute.libtooltips.Tooltips;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -206,14 +209,43 @@ public class ModClientEvents {
             }
         }
 
-        // Fish properties - rarity name color
+        // Fish properties - rarity name color and description
         if (ModDataComponents.has(stack, ModDataComponents.FISH_PROPERTIES)) {
             FishProperties fp = ModDataComponents.get(stack, ModDataComponents.FISH_PROPERTIES);
-            // Note: Color handling may need libtooltips port or alternative approach
-            // For now, just add rarity formatting
             if (fp != null && !lines.isEmpty()) {
                 Component original = lines.get(0);
                 lines.set(0, Component.literal(original.getString()).withStyle(fp.rarity().getStyle()));
+            }
+
+            // Fish description lines
+            ResourceLocation itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+            for (int i = 0; i < 100; i++) {
+                String key = "tooltip.starcatcher." + itemId.getPath() + "." + i;
+                if (I18n.exists(key)) {
+                    lines.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+                } else {
+                    break;
+                }
+            }
+        }
+
+        // Item description tooltip (rods, hooks, baits, bobbers, etc.) - shown on Shift
+        if (!ModDataComponents.has(stack, ModDataComponents.FISH_PROPERTIES)) {
+            ResourceLocation itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+            String firstKey = "tooltip." + itemId.getNamespace() + "." + itemId.getPath() + ".0";
+            if (I18n.exists(firstKey)) {
+                if (Screen.hasShiftDown()) {
+                    for (int i = 0; i < 100; i++) {
+                        String key = "tooltip." + itemId.getNamespace() + "." + itemId.getPath() + "." + i;
+                        if (I18n.exists(key)) {
+                            lines.add(Tooltips.decodeTranslationKey(key).withStyle(ChatFormatting.GRAY));
+                        } else {
+                            break;
+                        }
+                    }
+                } else {
+                    lines.add(Component.translatable("tooltip.starcatcher.shift_for_details").withStyle(ChatFormatting.DARK_GRAY));
+                }
             }
         }
 

@@ -53,8 +53,9 @@ public class FishingGuideAttachment {
     }
 
     public static void setTrophiesCaught(Player player, Map<ResourceLocation, Integer> trophiesCaught) {
-        get(player).trophiesCaught = trophiesCaught;
-        sync(player);
+        FishingGuideAttachment current = get(player);
+        ModDataAttachments.set(player, ModDataAttachments.FISHING_GUIDE,
+                new FishingGuideAttachment(current.fishesCaught, trophiesCaught, current.receivedGuide));
     }
 
     public static Map<ResourceLocation, FishCaughtCounter> getFishesCaught(Player player) {
@@ -62,8 +63,9 @@ public class FishingGuideAttachment {
     }
 
     public static void setFishesCaught(Player player, Map<ResourceLocation, FishCaughtCounter> fishesCaught) {
-        get(player).fishesCaught = fishesCaught;
-        sync(player);
+        FishingGuideAttachment current = get(player);
+        ModDataAttachments.set(player, ModDataAttachments.FISHING_GUIDE,
+                new FishingGuideAttachment(fishesCaught, current.trophiesCaught, current.receivedGuide));
     }
 
     public static boolean getReceivedGuide(Player player) {
@@ -71,8 +73,9 @@ public class FishingGuideAttachment {
     }
 
     public static void setReceivedGuide(Player player, boolean receivedGuide) {
-        get(player).receivedGuide = receivedGuide;
-        sync(player);
+        FishingGuideAttachment current = get(player);
+        ModDataAttachments.set(player, ModDataAttachments.FISHING_GUIDE,
+                new FishingGuideAttachment(current.fishesCaught, current.trophiesCaught, receivedGuide));
     }
 
     public static FishingGuideAttachment get(Entity holder){
@@ -80,8 +83,7 @@ public class FishingGuideAttachment {
     }
 
     public static void sync(Player player){
-        ModDataAttachments.set(player, ModDataAttachments.FISHING_GUIDE,
-                ModDataAttachments.get(player, ModDataAttachments.FISHING_GUIDE));
+        ModDataAttachments.set(player, ModDataAttachments.FISHING_GUIDE, get(player));
     }
 
     @SuppressWarnings("deprecation")
@@ -105,7 +107,7 @@ public class FishingGuideAttachment {
         ModDataAttachments.remove(player, ModDataAttachments.TROPHIES_CAUGHT);
         ModDataAttachments.remove(player, ModDataAttachments.RECEIVED_GUIDE);
 
-        sync(player);
+        ModDataAttachments.set(player, ModDataAttachments.FISHING_GUIDE, this);
     }
 
 }

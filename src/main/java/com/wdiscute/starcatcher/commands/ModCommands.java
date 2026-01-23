@@ -195,15 +195,15 @@ public class ModCommands
 
     private static int revokeAllFish(ServerPlayer player)
     {
-        FishingGuideAttachment.getFishesCaught(player).clear();
-        FishingGuideAttachment.sync(player);
+        FishingGuideAttachment.setFishesCaught(player, new java.util.HashMap<>());
         return 0;
     }
 
     private static int revokeFish(ServerPlayer player, ResourceKey<FishProperties> fish)
     {
-        FishingGuideAttachment.getFishesCaught(player).remove(fish.location());
-        FishingGuideAttachment.sync(player);
+        java.util.Map<ResourceLocation, FishCaughtCounter> fishesCaught = new java.util.HashMap<>(FishingGuideAttachment.getFishesCaught(player));
+        fishesCaught.remove(fish.location());
+        FishingGuideAttachment.setFishesCaught(player, fishesCaught);
         return 0;
     }
 

@@ -22,11 +22,9 @@ public class ModCreativeModeTabs {
                         // Add rod first
                         entries.accept(ModItems.ROD);
 
-                        // Add all items (except ROD which we already added)
-                        for (Item item : ModItems.ALL_ITEMS) {
-                            if (item != ModItems.ROD) {
-                                entries.accept(item);
-                            }
+                        // Add general items (not in any category)
+                        for (Item item : ModItems.getGeneralItems()) {
+                            entries.accept(item);
                         }
 
                         // Add blocks
